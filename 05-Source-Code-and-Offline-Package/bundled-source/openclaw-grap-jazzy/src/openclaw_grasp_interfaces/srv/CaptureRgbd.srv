@@ -1,0 +1,8 @@
+# 请求一组时间同步的新鲜 RGB-D 数据。
+---
+bool success
+string message
+sensor_msgs/Image color
+sensor_msgs/Image depth
+sensor_msgs/CameraInfo camera_info
+builtin_interfaces/Time captured_at

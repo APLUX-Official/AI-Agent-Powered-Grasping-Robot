@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:,">
+  <title>IQ8 Camera Calibration</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #182d29; background: #eff3ef; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    main { max-width: 78rem; margin: auto; padding: clamp(1rem, 3vw, 2.5rem); }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 2rem; margin-bottom: 1.25rem; }
+    h1, h2, p, figure { margin: 0; }
+    h1 { font-size: clamp(1.45rem, 3vw, 2rem); letter-spacing: -.04em; }
+    h2 { font-size: 1.32rem; line-height: 1.25; }
+    p { line-height: 1.5; }
+    #connection { color: #435851; font-size: .9rem; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(17rem, 22rem); gap: 1rem; align-items: start; }
+    .card { background: white; border: 1px solid #d7e0d8; border-radius: .85rem; overflow: hidden; }
+    .image-label { padding: .8rem 1rem; font-weight: 650; }
+    .image-area { position: relative; background: #20332f; color: #eff6f1; }
+    canvas { display: block; width: 100%; height: auto; }
+    .placeholder { position: absolute; inset: 0; display: grid; place-items: center; padding: 1rem; text-align: center; }
+    .side { padding: 1rem; display: grid; gap: .8rem; }
+    .point { padding: .8rem; border-radius: .5rem; background: #edf5ee; }
+    .point p { margin-top: .25rem; }
+    .muted { color: #435851; }
+    .notice { color: #a12b1d; background: #fff1eb; border-radius: .5rem; padding: .7rem; }
+    .measurement { display: grid; gap: .4rem; font-weight: 650; }
+    .measurement input { width: 100%; font: inherit; padding: .6rem; border: 1px solid #bfcfc6; border-radius: .5rem; }
+    .actions { display: grid; gap: .55rem; }
+    button { font: inherit; text-align: left; font-weight: 650; padding: .7rem .8rem; color: #1d3c32; background: white; border: 1px solid #bfcfc6; border-radius: .5rem; cursor: pointer; }
+    button.primary { color: white; background: #21624f; border-color: #21624f; }
+    button:disabled { opacity: .52; cursor: default; }
+    button:focus-visible { outline: 3px solid #6fb599; outline-offset: 2px; }
+    .selectable { cursor: crosshair; }
+    #magnifier { background: #15231f; max-width: 12rem; }
+    #zoom { display: grid; justify-items: start; gap: .4rem; padding: .85rem 1rem; }
+    .markers { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .9rem; }
+    .markers span::before { content: ''; display: inline-block; width: .65rem; height: .65rem; margin-right: .35rem; border-radius: 50%; background: var(--marker); }
+    .selection { font-variant-numeric: tabular-nums; }
+    #result { border-top: 1px solid #d7e0d8; padding-top: .7rem; }
+    @media (max-width: 49rem) { .layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<main>
+  <header><h1>IQ8 Camera Calibration</h1><p id="connection" role="status">Connecting to IQ8…</p></header>
+  <div class="layout">
+    <section class="card" aria-label="Camera image">
+      <p class="image-label" id="image-label">Live camera</p>
+      <div class="image-area">
+        <canvas id="camera" width="640" height="400" aria-label="Camera image"></canvas>
+        <p id="placeholder" class="placeholder">Waiting for the color stream…</p>
+      </div>
+      <div id="zoom" hidden>
+        <p class="markers"><span style="--marker:#ffd44d">Clicked pixel</span><span style="--marker:#ff6c66">Depth pixel used</span></p>
+        <p id="selection" class="selection"></p>
+        <figure>
+          <figcaption class="muted">4× detail. Move over the image to aim. Click the detail for finer selection.</figcaption>
+          <canvas id="magnifier" width="192" height="192" aria-label="Magnified frozen image"></canvas>
+        </figure>
+      </div>
+    </section>
+    <section class="card side" aria-label="Calibration controls">
+      <div class="point" id="point" hidden><strong id="point-name"></strong><p id="point-placement"></p></div>
+      <h2 id="phase">Connecting</h2>
+      <p id="guidance" class="muted"></p>
+      <p id="note" role="status" hidden></p>
+      <p id="error" class="notice" role="alert" hidden></p>
+      <div id="result" hidden></div>
+      <label class="measurement" id="probe-length" hidden>
+        Extra probe length (mm)
+        <input id="probe-length-input" type="number" inputmode="decimal" min="0" max="1000" step="any" required>
+      </label>
+      <div class="actions" id="actions"></div>
+    </section>
+  </div>
+</main>
+<script>
+  const el = id => document.getElementById(id);
+  const camera = el('camera');
+  const magnifier = el('magnifier');
+  const probeLength = el('probe-length-input');
+  const cameraContext = camera.getContext('2d');
+  const zoomContext = magnifier.getContext('2d');
+  const operatorKey = location.hash.slice(1);
+  const zoomScale = 4;
+  let state = {};
+  let image = null;
+  let imageKey = null;
+  let requestedImage = null;
+  let aim = null;
+  let connected = false;
+  let commandInFlight = false;
+  let lastCommand = -Infinity;
+  let commandError = '';
+  let buttonKey = '';
+
+  function show(id, content) {
+    const element = el(id);
+    element.textContent = content || '';
+    element.hidden = !content;
+  }
+
+  function labelPixel(pixel) {
+    return pixel ? `(${pixel.join(', ')})` : '—';
+  }
+
+  function zoomAnchor() {
+    return aim || state.click || [Math.floor(camera.width / 2), Math.floor(camera.height / 2)];
+  }
+
+  function drawMarkers(context) {
+    for (const [pixel, color, radius] of [[state.click, '#ffd44d', 7], [state.used_pixel, '#ff6c66', 4]]) {
+      if (!pixel) continue;
+      context.beginPath();
+      context.arc(pixel[0] + .5, pixel[1] + .5, radius, 0, 2 * Math.PI);
+      context.lineWidth = 1.5;
+      context.strokeStyle = color;
+      context.stroke();
+    }
+  }
+
+  function drawZoom() {
+    const [x, y] = zoomAnchor();
+    zoomContext.clearRect(0, 0, magnifier.width, magnifier.height);
+    zoomContext.save();
+    zoomContext.translate(magnifier.width / 2, magnifier.height / 2);
+    zoomContext.scale(zoomScale, zoomScale);
+    zoomContext.translate(-x - .5, -y - .5);
+    zoomContext.imageSmoothingEnabled = false;
+    zoomContext.drawImage(image, 0, 0);
+    drawMarkers(zoomContext);
+    zoomContext.restore();
+  }
+
+  function canSelect() {
+    return connected && operatorKey && !commandInFlight && image && imageKey === state.frame?.id
+      && state.actions?.some(action => action.id === 'select');
+  }
+
+  function draw() {
+    el('image-label').textContent = state.frame ? 'Frozen image' : 'Live camera';
+    show('placeholder', image ? '' : state.frame ? 'Loading frozen image…' : 'Waiting for the color stream…');
+    camera.classList.toggle('selectable', Boolean(canSelect()));
+    magnifier.classList.toggle('selectable', Boolean(canSelect()));
+    el('zoom').hidden = !state.frame || !image;
+    cameraContext.clearRect(0, 0, camera.width, camera.height);
+    if (!image) return;
+    if (camera.width !== image.naturalWidth || camera.height !== image.naturalHeight) {
+      camera.width = image.naturalWidth;
+      camera.height = image.naturalHeight;
+    }
+    cameraContext.drawImage(image, 0, 0);
+    if (state.frame) {
+      drawMarkers(cameraContext);
+      drawZoom();
+      el('selection').textContent = `Clicked ${labelPixel(state.click)} · Used ${labelPixel(state.used_pixel)}`
+        + (state.depth_mm == null ? '' : ` · ${state.depth_mm.toFixed(1)} mm`);
+    }
+  }
+
+  function renderControls() {
+    el('connection').textContent = !connected ? 'Disconnected from IQ8. Reconnecting…'
+      : operatorKey ? 'Connected to IQ8' : 'Read-only view. Open the full operator link from the IQ8 terminal.';
+    el('point').hidden = !state.point;
+    if (state.point) {
+      el('point-name').textContent = `Point ${state.point.number} of ${state.point.total} · ${state.point.type}`;
+      el('point-placement').textContent = state.point.placement;
+    }
+    show('phase', state.title);
+    show('guidance', state.guidance);
+    show('note', commandInFlight || state.busy ? 'Processing…' : state.note);
+    show('error', commandError || state.error);
+    const result = state.result;
+    el('result').hidden = !result;
+    if (result) {
+      const lines = [result.passed ? 'Independent validation passed' : 'Independent validation failed',
+        `Mean ${result.mean_mm.toFixed(1)} mm · Max ${result.max_mm.toFixed(1)} mm · Max Z ${result.max_z_mm.toFixed(1)} mm`,
+        `Points 13–15: ${result.errors_mm.map(error => error.toFixed(1)).join(', ')} mm`, result.activation];
+      el('result').replaceChildren(...lines.filter(Boolean).map((line, index) => {
+        const row = document.createElement(index === 0 ? 'strong' : 'p');
+        row.textContent = line;
+        return row;
+      }));
+    }
+    const visibleActions = (state.actions || []).filter(action => action.id !== 'select');
+    const canOperate = connected && operatorKey && !commandInFlight;
+    el('probe-length').hidden = !Object.hasOwn(state, 'probe_length_mm');
+    probeLength.disabled = !canOperate || !visibleActions.some(action => action.id === 'confirm_length');
+    const key = `${state.revision}/${visibleActions.map(action => action.id).join('/')}`;
+    if (key !== buttonKey) {
+      buttonKey = key;
+      const order = ['confirm', 'clear', 'reposition', 'cancel'];
+      if (state.frame) visibleActions.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+      el('actions').replaceChildren(...visibleActions.map((action, index) => {
+        const button = document.createElement('button');
+        button.textContent = action.label;
+        button.dataset.action = action.id;
+        if (index === 0 && !['clear', 'reposition', 'cancel'].includes(action.id)) button.className = 'primary';
+        button.addEventListener('click', () => submit(action.id));
+        return button;
+      }));
+    }
+    for (const button of el('actions').children) {
+      button.disabled = !canOperate
+        || (['mount', 'freeze'].includes(button.dataset.action) && !state.preview_id)
+        || (button.dataset.action === 'confirm_length' && (!probeLength.validity.valid || !(probeLength.valueAsNumber > 0)))
+        || (button.dataset.action === 'confirm' && !canSelect());
+    }
+  }
+
+  async function submit(action, pixel) {
+    if (!connected || !operatorKey || commandInFlight || performance.now() - lastCommand < 350) return;
+    const command = { action, revision: state.revision, frame: state.frame?.id ?? null };
+    if (pixel) [command.x, command.y] = pixel;
+    if (action === 'confirm_length') command.tool_length_mm = probeLength.valueAsNumber;
+    commandInFlight = true;
+    commandError = '';
+    lastCommand = performance.now();
+    renderControls();
+    try {
+      const response = await fetch('/api/action', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Calibration-Key': operatorKey },
+        body: JSON.stringify(command), signal: AbortSignal.timeout(5000),
+      });
+      if (!response.ok) commandError = (await response.json()).message;
+    } catch {
+      commandError = 'Action status unknown. Wait for the current step to refresh before trying again.';
+    } finally {
+      // A new state read, never a POST retry, reconciles an interrupted response.
+      connected = false;
+      commandInFlight = false;
+      renderControls();
+    }
+  }
+
+  function pixelAt(event, canvas) {
+    const rect = canvas.getBoundingClientRect();
+    return [(event.clientX - rect.left) * canvas.width / rect.width,
+      (event.clientY - rect.top) * canvas.height / rect.height];
+  }
+
+  function inside([x, y]) {
+    return x >= 0 && x < camera.width && y >= 0 && y < camera.height;
+  }
+
+  camera.addEventListener('pointermove', event => {
+    if (!state.frame || !image) return;
+    const pixel = pixelAt(event, camera).map(Math.floor);
+    if (inside(pixel)) { aim = pixel; drawZoom(); }
+  });
+  camera.addEventListener('click', event => {
+    const pixel = pixelAt(event, camera).map(Math.floor);
+    if (canSelect() && inside(pixel)) submit('select', pixel);
+  });
+  magnifier.addEventListener('click', event => {
+    const anchor = zoomAnchor();
+    const detail = pixelAt(event, magnifier);
+    const pixel = detail.map((p, i) => Math.floor(anchor[i] + .5 + (p - 96) / zoomScale));
+    if (canSelect() && inside(pixel)) submit('select', pixel);
+  });
+
+  function updateImage() {
+    const key = state.frame?.id ?? state.preview_id;
+    if (imageKey === key || requestedImage === key) return;
+    requestedImage = key;
+    if (key == null) { image = null; imageKey = null; draw(); return; }
+    const next = new Image();
+    next.onload = () => {
+      if (requestedImage !== key) return;
+      image = next;
+      imageKey = key;
+      draw();
+      renderControls();
+    };
+    next.onerror = () => { if (requestedImage === key) requestedImage = null; };
+    next.src = state.frame ? `/api/frozen/${key}` : `/api/preview?frame=${key}`;
+  }
+
+  async function update() {
+    try {
+      const response = await fetch('/api/state', { cache: 'no-store', signal: AbortSignal.timeout(3000) });
+      if (!response.ok) throw new Error('State unavailable');
+      const next = await response.json();
+      if (next.frame?.id !== state.frame?.id) {
+        image = null;
+        imageKey = null;
+        requestedImage = null;
+        aim = null;
+      }
+      if (next.revision !== state.revision) {
+        commandError = '';
+        probeLength.value = next.probe_length_mm ?? '';
+      }
+      state = next;
+      connected = true;
+      updateImage();
+      draw();
+    } catch {
+      connected = false;
+    }
+    renderControls();
+    setTimeout(update, 200);
+  }
+
+  probeLength.addEventListener('input', renderControls);
+  update();
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# false：检查姿态，安全时自动抬升并归位。
+# true：学生已托住机械臂，打开夹爪并解除使能，改为手动归位。
+bool release_for_manual_return
+---
+bool success
+bool manual_required
+string message

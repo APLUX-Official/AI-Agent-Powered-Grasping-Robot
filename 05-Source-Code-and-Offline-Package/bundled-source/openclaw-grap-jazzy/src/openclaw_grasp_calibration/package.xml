@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>openclaw_grasp_calibration</name>
+  <version>1.0.0</version>
+  <description>ROS 2 service 驱动的 15 点眼在手外标定。</description>
+  <maintainer email="aidlux@example.com">aidlux</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_python</buildtool_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>cv_bridge</exec_depend>
+  <exec_depend>openclaw_grasp_interfaces</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>

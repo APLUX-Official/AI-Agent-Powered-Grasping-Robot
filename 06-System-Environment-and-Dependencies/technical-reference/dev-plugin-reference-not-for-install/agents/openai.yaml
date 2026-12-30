@@ -1,0 +1,4 @@
+interface:
+  display_name: "IQ8 视觉检测"
+  short_description: "请求检测小龙虾、胡萝卜或面包"
+  default_prompt: "用 $grasp-object 帮我找一下桌上的小龙虾。"

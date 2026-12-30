@@ -1,0 +1,48 @@
+--- a/src/openclaw_grasp_bringup/openclaw_grasp_bringup/coordinator_node.py
++++ b/src/openclaw_grasp_bringup/openclaw_grasp_bringup/coordinator_node.py
+@@ -2,6 +2,8 @@
+ """汇总相机、视觉和机械臂状态，给学生一个统一观察入口。"""
+ 
+ import rclpy
++from rclpy.executors import ExternalShutdownException
++from rclpy.impl.implementation_singleton import rclpy_implementation
+ from rclpy.node import Node
+ from std_msgs.msg import String
+ 
+@@ -52,8 +54,11 @@
+     node = GraspCoordinatorNode()
+     try:
+         rclpy.spin(node)
+-    except KeyboardInterrupt:
++    except (KeyboardInterrupt, ExternalShutdownException):
+         pass
++    except rclpy_implementation.RCLError:
++        if rclpy.ok():
++            raise
+     finally:
+         node.destroy_node()
+         if rclpy.ok():
+--- a/src/openclaw_grasp_camera/openclaw_grasp_camera/camera_node.py
++++ b/src/openclaw_grasp_camera/openclaw_grasp_camera/camera_node.py
+@@ -6,6 +6,8 @@
+ 
+ import rclpy
+ import message_filters
++from rclpy.executors import ExternalShutdownException
++from rclpy.impl.implementation_singleton import rclpy_implementation
+ from rclpy.node import Node
+ from sensor_msgs.msg import CameraInfo, Image
+ from std_msgs.msg import String
+@@ -138,8 +140,11 @@
+     node = CameraNode()
+     try:
+         rclpy.spin(node)
+-    except KeyboardInterrupt:
++    except (KeyboardInterrupt, ExternalShutdownException):
+         pass
++    except rclpy_implementation.RCLError:
++        if rclpy.ok():
++            raise
+     finally:
+         node.destroy_node()
+         if rclpy.ok():

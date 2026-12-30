@@ -1,0 +1,37 @@
+arm_node:
+  ros__parameters:
+    sdk_config_path: config/Leader.yaml
+    urdf_path: src/openclaw_grasp_description/urdf/Panthera-HT_description.urdf
+    home_position: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+    # 机械臂轨迹的关节速度和加速度上限。
+    motion_max_velocity_rad_s: 0.40
+    motion_acceleration_rad_s2: 0.30
+    # 各关节电机规格不同，按 J1 到 J6 依次配置最大力矩。
+    # J2、J3 是主要承重关节，不能与腕部关节统一限制为 10。
+    motion_max_torque: [21.0, 36.0, 36.0, 21.0, 10.0, 10.0]
+    # 预抓取和下降的到位容差；教学机械臂有传动间隙，不宜限制过死。
+    motion_tolerance_rad: 0.08
+    # 夹住物品后的抬升和归位容差；负载会使 J2、J3 产生更大的静态偏差。
+    loaded_motion_tolerance_rad: 0.10
+    motion_timeout_sec: 15.0
+
+    # 标定收尾：先竖直抬升，再归位。距任一关节极限过近时改为人工归位。
+    calibration_return_lift_m: 0.08
+    calibration_return_limit_margin_rad: 0.15
+
+    # 夹爪开合范围可由教师按实物微调（SDK 上限约 2.0）；超时按行程与速度自动推导。
+    gripper_open_position: 1.8
+    gripper_prepare_position: 0.65
+    gripper_closed_position: 0.0
+    gripper_velocity: 0.30
+    gripper_max_torque: 0.50
+    gripper_settle_sec: 0.50
+    # 抓取时下发合拢命令后等待夹持力建立；硬物会阻止夹爪到达 0.0。
+    gripper_close_wait_sec: 2.00
+    gripper_tolerance: 0.05
+    # 等待夹爪位置到位的最长时间（秒）。
+    gripper_timeout_sec: 5.0
+    # 夹爪开合范围可配置的上限，用于推导行程预算。
+    gripper_open_range_max: 2.0
+    state_publish_hz: 5.0

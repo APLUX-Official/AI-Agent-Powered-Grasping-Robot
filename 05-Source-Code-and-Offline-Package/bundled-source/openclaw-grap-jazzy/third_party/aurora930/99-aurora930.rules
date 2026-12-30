@@ -1,0 +1,1 @@
+SUBSYSTEM=="usb", ATTR{idVendor}=="3251", ATTR{idProduct}=="1930", GROUP="video", MODE="0660"

@@ -1,0 +1,8 @@
+# position 为 Panthera SDK 的夹爪位置标量，由教学配置给出。
+float64 position
+float64 velocity
+float64 max_torque
+---
+bool success
+string message
+float64 actual_position

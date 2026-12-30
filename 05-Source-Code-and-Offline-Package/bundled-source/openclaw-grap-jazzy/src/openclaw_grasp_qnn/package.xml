@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>openclaw_grasp_qnn</name>
+  <version>1.0.0</version>
+  <description>Python bindings for the IQ8 resident QIR contexts.</description>
+  <maintainer email="aidlux@example.com">aidlux</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_cmake_python</buildtool_depend>
+  <build_depend>pybind11-dev</build_depend>
+  <build_depend>python3-dev</build_depend>
+  <depend>qrb_inference_manager</depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

@@ -1,0 +1,8 @@
+6b8faa723e388352ebf3615a609154faba037a8c8eaaf6cd7a3afedbe1088870  geniex-ff36b81-arm64-stock-1078.tar.gz
+487bc3db60f39c8fc3ebd699e12e356ad72c57591b8464709a2b332b68ab8fd4  motion-vision-ff36b81-arm64-noble.tar.gz
+e1b4325c7152dcb3fb9c590f1146daeae2f486fffbb484d5a5c269e20baf247b  openclaw-ff36b81-arm64-stock-1078.tar.gz
+3c1eb1110d9e62d310f5c9838f840efb39930cc8c0b9293443b9271f7beff6be  geniex-runtime-ff36b81-arm64-stock-1078.tar.gz
+1cf8c0ed064054a26c1677316548d29f67c7ab60f495ed9af30881a78b23aaaf  install-iq8-geniex.sh
+89b10b054e5df168add6bed80d38e6f5ffb1db14cc02d9c1930330c330347934  install-iq8-motion-vision.sh
+3ab3ea93132ee287c5c0fab481a3fcba6217580bfa40114f58a978f5bfc435b5  install-iq8-openclaw.sh
+55b844df61a71838f6d9a57e70163506854cdd7d1fb23cb4a03f99c3d244ad3a  grasp-object/SKILL.md

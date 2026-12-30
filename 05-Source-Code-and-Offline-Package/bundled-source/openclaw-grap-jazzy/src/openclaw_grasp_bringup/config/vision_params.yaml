@@ -1,0 +1,10 @@
+vision_node:
+  ros__parameters:
+    confidence_threshold: 0.50
+
+    # 抓取规划参数。手眼外参、桌面高度和抓取微调只保存在 active.yaml。
+    approach_distance: 0.08
+    grasp_margin: 0.02
+    # 75° 表示相对垂直方向倾斜 15°，可扩大工作区边缘的可达范围。
+    approach_angle_deg: 75.0
+    camera_service_timeout_sec: 3.0

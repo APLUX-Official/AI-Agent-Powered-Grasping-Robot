@@ -1,0 +1,7 @@
+camera_node:
+  ros__parameters:
+    raw_color_topic: /aurora/rgb/image_raw
+    raw_depth_topic: /aurora/depth/image_raw
+    raw_camera_info_topic: /aurora/rgb/camera_info
+    max_sync_delta_sec: 0.05
+    max_frame_age_sec: 1.0

@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>openclaw_grasp_camera_driver</name>
+  <version>1.0.0</version>
+  <description>Aurora933 RGB-D acquisition for native ROS 2 Jazzy.</description>
+  <maintainer email="aidlux@example.com">aidlux</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>sensor_msgs</depend>
+  <depend>libopencv-dev</depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

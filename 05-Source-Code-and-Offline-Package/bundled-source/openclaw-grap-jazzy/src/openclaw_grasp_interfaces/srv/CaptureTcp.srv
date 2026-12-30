@@ -1,0 +1,10 @@
+# tool_length_m 是正常 tool_link 末端沿工具轴到探针尖端的额外长度。
+float64 tool_length_m
+---
+bool success
+string message
+float64[6] joints
+float64[16] joint6_transform
+float64[3] nominal_tcp
+float64[3] extended_tip
+float64 captured_at

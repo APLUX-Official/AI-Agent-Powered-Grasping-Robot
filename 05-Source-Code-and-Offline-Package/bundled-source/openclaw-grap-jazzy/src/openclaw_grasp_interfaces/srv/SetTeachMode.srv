@@ -1,0 +1,5 @@
+# enabled=true：重力补偿拖动；enabled=false：锁定当前姿态。
+bool enabled
+---
+bool success
+string message

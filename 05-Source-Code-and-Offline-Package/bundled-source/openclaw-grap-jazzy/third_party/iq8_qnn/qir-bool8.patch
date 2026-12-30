@@ -1,0 +1,12 @@
+diff --git a/qrb_inference_manager/src/qnn_inference/qnn_inference_impl.cpp b/qrb_inference_manager/src/qnn_inference/qnn_inference_impl.cpp
+index d010c75..bdb3b5e 100644
+--- a/qrb_inference_manager/src/qnn_inference/qnn_inference_impl.cpp
++++ b/qrb_inference_manager/src/qnn_inference/qnn_inference_impl.cpp
+@@ -262,6 +262,7 @@ int32_t QnnTensor::qnn_dtype_to_qrb_dtype(const Qnn_DataType_t & data_type)
+   switch (data_type) {
+     case QNN_DATATYPE_UINT_8:
+     case QNN_DATATYPE_UFIXED_POINT_8:
++    case QNN_DATATYPE_BOOL_8:
+       return 0;
+     case QNN_DATATYPE_INT_8:
+       return 1;

@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>openclaw_grasp_motion</name>
+  <version>1.0.0</version>
+  <description>MoveIt 2 trajectory planning for the Panthera arm.</description>
+  <maintainer email="aidlux@example.com">aidlux</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>moveit_core</depend>
+  <exec_depend>moveit_planners_ompl</exec_depend>
+  <depend>moveit_ros_planning</depend>
+  <depend>openclaw_grasp_interfaces</depend>
+  <depend>rclcpp</depend>
+  <depend>trajectory_msgs</depend>
+  <exec_depend>moveit_kinematics</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

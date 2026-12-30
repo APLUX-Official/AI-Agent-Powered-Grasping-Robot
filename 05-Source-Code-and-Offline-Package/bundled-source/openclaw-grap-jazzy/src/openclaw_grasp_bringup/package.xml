@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>openclaw_grasp_bringup</name>
+  <version>1.0.0</version>
+  <description>教学抓取系统的统一启动、参数与状态汇总。</description>
+  <maintainer email="aidlux@example.com">aidlux</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_python</buildtool_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>openclaw_grasp_arm</exec_depend>
+  <exec_depend>openclaw_grasp_description</exec_depend>
+  <exec_depend>openclaw_grasp_motion</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>openclaw_grasp_camera</exec_depend>
+  <exec_depend>openclaw_grasp_camera_driver</exec_depend>
+  <exec_depend>openclaw_grasp_calibration</exec_depend>
+  <exec_depend>openclaw_grasp_vision</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>

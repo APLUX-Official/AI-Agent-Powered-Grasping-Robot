@@ -1,0 +1,20 @@
+# Internal planning only. All poses use base_link and the tool_link TCP.
+uint8 JOINT=0
+uint8 POSE=1
+uint8 VERTICAL=2
+uint8 CHECK_COMMAND=3
+# Rejoin the checked vertical path from a measured endpoint within its execution tolerance.
+uint8 REJOIN_VERTICAL=4
+uint8 mode
+float64[6] start
+float64[6] joint_goal
+geometry_msgs/Pose pose_goal
+geometry_msgs/Point line_start
+# CHECK_COMMAND checks retimed SDK setpoints against the nominal path.
+trajectory_msgs/JointTrajectory nominal_path
+trajectory_msgs/JointTrajectory command_path
+---
+bool success
+string message
+trajectory_msgs/JointTrajectory trajectory
+float64 max_line_error_m

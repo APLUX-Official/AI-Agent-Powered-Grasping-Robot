@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pick up bread with Arduino VENTUNO Q | IQ8 desktop robot</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:68px}body{margin:0;color:#203844;font:18px/1.68 "Segoe UI",Arial,sans-serif}a{color:#006e73;text-decoration-thickness:1px;text-underline-offset:3px}
+.top{background:#fff;border-bottom:1px solid #dbe7e8;position:sticky;top:0;z-index:3} .top div,header,main{max-width:1200px;margin:auto;padding:0 40px}.top div{display:flex;align-items:center;gap:22px;height:60px;font-size:14px}.top a{text-decoration:none;font-weight:650}.top a:first-child{margin-right:auto;color:#153e46;font-size:16px}.top small{font:700 11px Consolas;letter-spacing:1.6px;color:#57707c}progress{display:block;appearance:none;border:0;width:100%;height:3px;background:#fff}progress::-webkit-progress-bar{background:#fff}progress::-webkit-progress-value{background:#008a86}
+.cover{background:#0d3640;color:white}header{display:grid;grid-template-columns:1fr 48%;gap:50px;align-items:center;padding-block:46px}header img{width:100%;display:block;border-radius:6px}small,nav strong{font:700 13px/1.4 Consolas,monospace;letter-spacing:1.7px}header small{color:#8ce8cf}h1,h2,h3,h4{line-height:1.17;letter-spacing:-.025em;text-wrap:balance}h1{font-size:clamp(38px,3.7vw,54px);margin:17px 0 21px}header p{line-height:1.55;color:#d0e8ec;margin:0 0 24px}header a{display:inline-block;background:#96efd2;color:#12373f;font-weight:650;text-decoration:none;padding:9px 19px;border-radius:4px;font-size:16px}header a+a{background:none;color:white}
+main{display:grid;grid-template-columns:248px minmax(0,760px);gap:7%;align-items:start;padding-block:48px 120px}nav{position:sticky;top:92px;max-height:calc(100vh - 110px);overflow:auto;font-size:15px;line-height:1.4}nav a{display:flex;gap:10px;color:#425762;text-decoration:none;padding:10px 9px;border-left:3px solid #e4eeee}nav b{color:#008481;font:600 15px Consolas;width:18px;flex:none}nav strong{display:block;margin-bottom:18px}nav a:hover,nav .active{background:#ebf7f6;border-color:#008581;color:#005854}
+article{min-width:0;overflow-wrap:anywhere}article>p:first-child{font-size:21px;margin-top:0}h2{color:#095c61;font-size:36px;border-top:2px solid #abd9d7;padding-top:28px;margin:72px 0 27px}h3{font-size:26px;margin:42px 0 18px}h4{font-size:21px;margin:35px 0 15px}li+li{margin-top:12px}blockquote{background:#fff3e7;border-left:4px solid #c96722;color:#603412;padding:14px 20px;margin:24px 0}blockquote p{margin:0}figure{margin:32px 0}figure img,video{display:block;width:100%;border-radius:5px}video{aspect-ratio:16/9;object-fit:contain;background:#091e24}figure img{cursor:zoom-in;max-height:none}figcaption{font-size:15px;color:#526a71;padding:9px 0;border-bottom:1px solid #dbe7ea}
+code{font: .88em/1.58 Consolas,monospace;background:#eef4f4;color:#0a535e;padding:2px 4px;border-radius:3px}pre code{font-size:15px;color:#edf7f8;padding:0;background:none}pre{overflow:auto;padding:15px 19px;margin:0;line-height:1.4}.snippet{background:#132e38;border-radius:6px;overflow:hidden;margin:20px 0 27px}.bar{background:#1f424d;color:#adf3dc;font:13px Consolas;display:flex;justify-content:space-between;align-items:center;text-transform:uppercase;letter-spacing:1px;padding:6px 16px}button{border:1px solid #65939a;color:white;background:transparent;padding:4px 10px;border-radius:4px;cursor:pointer}button:hover{background:#006f72}.scroll{overflow:auto}table{border-collapse:collapse;font-size:16px;width:100%;min-width:440px}th,td{text-align:left;padding:12px;border-bottom:1px solid #dae6e8}th{background:#e7f4f3}
+@media(max-width:940px){main{grid-template-columns:1fr;gap:28px}nav{position:static;max-height:none;display:grid;grid-template-columns:1fr 1fr}nav strong{grid-column:1/-1}header{gap:24px;grid-template-columns:1fr 43%}.top div,header,main{padding-inline:22px}}
+@media(max-width:700px){header{grid-template-columns:1fr;padding-block:28px}header img{max-height:260px;object-fit:cover}body{font-size:17px}.top div{height:50px;gap:15px;font-size:13px}.top small{display:none}nav{font-size:13px}nav a{padding:8px 5px;gap:4px}h1{font-size:35px}h2{font-size:29px}h3{font-size:23px}header a{font-size:14px;padding:9px 12px}main{padding-top:25px}pre code{font-size:14px}}
+</style>
+<body id="top">
+<div class="top"><div><a href="#top">IQ8 / Robotics</a><small>LOCAL PREVIEW</small><a href="#contents">Contents</a><a href="tutorial.md">Markdown</a></div><progress value="0" max="1"></progress></div>
+<div class="cover"><header><div><small>ARDUINO VENTUNO Q　 /　 ADVANCED</small><h1>Build a desktop robot that picks up bread</h1><p>Run Qwen locally, locate a loaf with an RGB-D camera and guide a six-axis arm with ROS 2 Jazzy.</p><a href="#contents">Read the tutorial ↓</a><a href="#demo">▷ Operation video</a></div><img src="media/fig-1-3.jpg" alt="The grasping station viewed from above"></header></div>
+<main id="contents"><nav><strong>IN THIS TUTORIAL</strong><a href="#1-hardware-and-safety"><b>1</b>Hardware and safety</a><a href="#2-connect-to-iq8-and-run-qwen"><b>2</b>Connect to IQ8 and run Qwen</a><a href="#3-build-the-ros-2-workspace"><b>3</b>Build the ROS 2 workspace</a><a href="#4-locate-the-loaf-in-3d"><b>4</b>Locate the loaf in 3D</a><a href="#5-calibrate-the-camera-with-15-points"><b>5</b>Calibrate the camera with 15 points</a><a href="#6-pick-up-bread-from-a-browser-request"><b>6</b>Pick up bread from a browser request</a><a href="#7-tune-and-retest"><b>7</b>Tune and retest</a><a href="#8-verify-the-setup"><b>8</b>Verify the setup</a><a href="#appendix-a-restart-after-a-reboot"><b>A</b>Restart after a reboot</a><a href="#appendix-b-references"><b>B</b>References</a></nav><article>
+<p>Ask the robot to pick up bread. A local language model checks the request, an RGB-D camera finds the loaf, and a six-axis arm reaches down to pick it up. You'll need a working knowledge of Python and the Linux command line, plus the IQ8 course bundle described in <a href="#22-transfer-the-offline-bundle">Section 2.2</a>.</p>
+<p><strong>First setup:</strong> Work through <a href="#443-read-the-target-message">Section 4.4.3</a>, calibrate the camera in <a href="#5-calibrate-the-camera-with-15-points">Part 5</a>, then return to <a href="#444-test-vision-with-arm-control-off">Section 4.4.4</a> to check the grasp pose. <strong>Already installed and calibrated?</strong> Start at <a href="#444-test-vision-with-arm-control-off">Section 4.4.4</a>, then try a grasp in <a href="#6-pick-up-bread-from-a-browser-request">Part 6</a>.</p>
+<p>Each hands-on section includes the commands to reload the environment after a reboot. Appendix A collects the service startup commands.</p>
+<figure id="demo"><video controls playsinline preload="metadata" poster="media/fig-1-3.jpg" src="../07-Video-Demo/iq8-demo.mp4"></video><figcaption>Operation video · IQ8 desktop robot</figcaption></figure>
+<h2 id="1-hardware-and-safety">1. Hardware and safety</h2>
+<h3 id="11-how-the-robot-picks-a-target">1.1 How the robot picks a target</h3>
+<p>When you send a request from the browser, OpenClaw asks Qwen whether you want the robot to fetch something. The plugin sends the target word <code>bread</code> to the vision node. It locates the loaf in a color image and uses the matching depth image to calculate a grasp pose, the position and orientation of the gripper. Together, the two images form an RGB-D frame. The arm node asks the planner for a path and moves only if planning succeeds.</p>
+<figure><a href="media/fig-1-1.png" target="_blank" title="Open full-size figure"><img alt="Figure 1-1. How a request reaches the arm and how status returns to the browser" src="media/fig-1-1.png"></a><figcaption>Figure 1-1. How a request reaches the arm and how status returns to the browser</figcaption></figure>
+<p>We use an Arduino VENTUNO Q (Dragonwing IQ-8275, QCS8275-AA), called <strong>IQ8</strong> throughout this guide. It runs Ubuntu 24.04 ARM64 and ROS 2 Jazzy. Check the board name before flashing it. A UNO Q image is for a different board.</p>
+<h3 id="12-set-up-the-bench">1.2 Set up the bench</h3>
+<p>Secure the Panthera-HT arm base and fix the Aurora camera where it can see the entire pick area. Fit the gripper and set out the calibration probe, Livelybot interface board and separate power supplies.</p>
+<p>The first six angles in the motor feedback correspond to the arm joints. The seventh is the gripper, which opens to 82 mm. The arm's 3.5 kg rating is a static limit. Assess the allowable load for motion separately.</p>
+<blockquote>
+<p><strong>Disconnect power before wiring.</strong> Connect the arm's CAN cable to CAN1 on the Livelybot board. Leave the IQ8 CAN-FD terminal unused. Use the 24 V, 15 A arm supply only for the arm.</p>
+</blockquote>
+<p>Use separate IQ8 USB ports for the camera and interface board. The camera requires USB 3.0. Connect your computer and IQ8 to the same LAN and have a USB-C data cable ready.</p>
+<figure><a href="media/fig-1-2.png" target="_blank" title="Open full-size figure"><img alt="Figure 1-2. Power and data connections for the IQ8, camera and arm" src="media/fig-1-2.png"></a><figcaption>Figure 1-2. Power and data connections for the IQ8, camera and arm</figcaption></figure>
+<figure><a href="media/fig-1-3.jpg" target="_blank" title="Open full-size figure"><img alt="Figure 1-3. The Panthera-HT, gripper and Aurora camera above the work surface" src="media/fig-1-3.jpg"></a><figcaption>Figure 1-3. The Panthera-HT, gripper and Aurora camera above the work surface</figcaption></figure>
+<h3 id="13-assign-a-terminal-to-each-task">1.3 Assign a terminal to each task</h3>
+<p>Unless a step says <strong>on your computer</strong>, run commands on IQ8 as <code>arduino</code>. Open web pages on your computer.</p>
+<p>Open four Bash sessions on the same IQ8. Keep <strong>A</strong> for GenieX and <strong>D</strong> for the Gateway. Use <strong>B</strong> for one service at a time — camera, calibration or grasping. Keep each service terminal open while you need it.</p>
+<p>Use <strong>C</strong> for checks and requests. To listen and send at the same time, open separate sessions such as C1 and C2 and load the environment in each one.</p>
+<h3 id="14-before-you-move-the-arm">1.4 Before you move the arm</h3>
+<p>An authorized operator must perform or directly supervise power-up, probe installation, hand-guided data collection, startup with motion enabled and homing. Check the base and emergency stop, clear loose cables and obstacles, and keep everyone outside the arm's reach.</p>
+<blockquote>
+<p><strong>Expect motion at startup.</strong> In arm mode the gripper opens first, then the arm moves to its starting pose (HOME). Remove the calibration probe before grasping.</p>
+</blockquote>
+<p>Keep your hands out of the workspace during motion. If anything goes wrong, stop sending requests, alert the operator and follow <a href="#68-troubleshooting-and-emergencies">Section 6.8</a>. Quitting the program or cutting power can cause the arm to drop. Before adjusting the gripper or freeing a stuck object, make sure neither the arm nor the gripper can move unexpectedly.</p>
+<h2 id="2-connect-to-iq8-and-run-qwen">2. Connect to IQ8 and run Qwen</h2>
+<p>Install <code>adb</code>, <code>ssh</code> and <code>scp</code> on your computer before the first connection. If GenieX is already installed, go to the service startup command in <a href="#23-install-and-start-geniex">Section 2.3</a> after a reboot.</p>
+<h3 id="21-power-up-and-sign-in">2.1 Power up and sign in</h3>
+<p>With power disconnected, wire the board as shown below. Use USB-C PD (9–20 V) or VIN (7–24 V). A 5 V-only USB-C supply cannot boot IQ8. For heavy workloads, use a supply rated at 60 W or more.</p>
+<figure><a href="media/fig-2-1.jpg" target="_blank" title="Open full-size figure"><img alt="Figure 2-1. Camera, arm interface and power connections on IQ8" src="media/fig-2-1.jpg"></a><figcaption>Figure 2-1. Camera, arm interface and power connections on IQ8</figcaption></figure>
+<p>Connect the USB-C data cable and Ethernet cable, then power on IQ8. On your computer, check the device, network address and password status in that order.</p>
+<div class="snippet"><div class="bar">text<button>Copy</button></div><pre><code class="language-text">adb devices -l
+adb shell ip -br -4 addr
+adb shell passwd -S arduino
+</code></pre></div>
+<p>Look for <code>device</code> in the first result. If it says <code>unauthorized</code>, approve the connection on IQ8. If the list is empty, check the cable, driver and USB mode.</p>
+<p>Replace <code>192.168.128.203</code> throughout this guide with the LAN IPv4 address from the second command.</p>
+<p>The third command reports <code>P</code> if a password is set or <code>NP</code> if it is missing. Run <code>adb shell</code> on your computer to enter IQ8. For <code>NP</code>, run <code>passwd</code> first.</p>
+<p>Generate any missing SSH host keys and check whether SSH is listening.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">sudo ssh-keygen -A
+systemctl is-active ssh.socket
+</code></pre></div>
+<p>Only if <code>ssh.socket</code> reports <code>failed</code>, clear the failure and start the service.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">sudo systemctl reset-failed ssh.service ssh.socket
+sudo systemctl start ssh.socket
+sudo systemctl daemon-reload
+</code></pre></div>
+<p>On IQ8, record the ED25519 fingerprint beginning with <code>SHA256:</code>. Run <code>exit</code> to return to your computer before connecting over SSH.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+exit
+</code></pre></div>
+<div class="snippet"><div class="bar">text<button>Copy</button></div><pre><code class="language-text">ssh arduino@192.168.128.203
+</code></pre></div>
+<p>On first login, compare the SSH fingerprint with the one you read over USB. Only if they match, type <code>yes</code> and enter your password.</p>
+<p>If you see <code>REMOTE HOST IDENTIFICATION HAS CHANGED</code>, verify the fingerprint again from your computer with <code>adb shell ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</code>. Remove the old record and reconnect only after confirming that the board was replaced or reflashed and the two new fingerprints match.</p>
+<div class="snippet"><div class="bar">text<button>Copy</button></div><pre><code class="language-text">ssh-keygen -R 192.168.128.203
+ssh arduino@192.168.128.203
+</code></pre></div>
+<p>For a timeout, check Ethernet and the IP address. For a refused connection, check <code>adb shell systemctl status ssh.socket</code> and read the logs with <code>adb shell journalctl -b -u ssh.service -n 20 --no-pager</code>.</p>
+<h4 id="other-ways-to-sign-in">Other ways to sign in</h4>
+<p>To use an SSH key, locate <code>~/.ssh/id_ed25519.pub</code> on your computer. If you have no key pair, generate one with <code>ssh-keygen -t ed25519</code>. Keep the private key on your computer.</p>
+<p>Sign in to IQ8 with your password and open the authorized keys file as shown below. Paste the entire public key line, save and reconnect.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">mkdir -p ~/.ssh
+chmod 700 ~/.ssh
+nano ~/.ssh/authorized_keys
+</code></pre></div>
+<p>For a local desktop, connect an HDMI display, USB keyboard and mouse to IQ8. For VNC, connect IQ8 to the network, install the following packages and set an eight-character password.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">sudo apt install --no-install-recommends x11vnc xvfb xfce4 xfce4-terminal
+x11vnc -storepasswd
+</code></pre></div>
+<p>Start a separate desktop on IQ8. Connect your VNC client to port <code>5901</code> on IQ8. When finished, run <code>sudo systemctl stop iq8-vnc</code> on IQ8.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">sudo systemd-run --unit=iq8-vnc --collect --uid=arduino --setenv=HOME=/home/arduino \
+  xvfb-run -a -s '-screen 0 1440x900x24' dbus-run-session -- bash -c '
+    startxfce4 &amp;
+    exec x11vnc -rfbport 5901 -rfbauth &quot;$HOME/.vnc/passwd&quot; -forever -shared -no6
+  '
+</code></pre></div>
+<h3 id="22-transfer-the-offline-bundle">2.2 Transfer the offline bundle</h3>
+<p>In terminal C on IQ8, check the OS, architecture and group membership.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">grep '^VERSION_ID=' /etc/os-release
+dpkg --print-architecture
+id -nG
+</code></pre></div>
+<p>Expect <code>24.04</code> and <code>arm64</code>. If any of <code>video</code>, <code>dialout</code> or <code>fastrpc</code> is missing, run the following command, then sign out and back in.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">sudo usermod -aG video,dialout,fastrpc &quot;$USER&quot;
+</code></pre></div>
+<p>On your computer, open <code>05-Source-Code-and-Offline-Package/stock-1078/</code> and extract <a href="../05-Source-Code-and-Offline-Package/stock-1078/iq8-media.zip">iq8-media.zip</a> into that directory. Check that the installers are directly under <code>stock-1078/iq8-media/</code>. Leave the <code>.tar.gz</code> files packed. Run the transfer from <code>stock-1078/</code>. Choose <strong>one</strong> transfer command, the first for SSH or the second for USB.</p>
+<div class="snippet"><div class="bar">text<button>Copy</button></div><pre><code class="language-text">scp -r iq8-media arduino@192.168.128.203:/home/arduino/
+adb push iq8-media /home/arduino/
+</code></pre></div>
+<p>Back in C, check that the scripts and archives sit directly inside <code>iq8-media/</code> without an extra directory level. Check space on the partitions containing your home directory and <code>/var/tmp</code>. Allow at least 18 GiB of free space.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">ls -lh /home/arduino/iq8-media
+df -h ~ /var/tmp
+</code></pre></div>
+<h3 id="23-install-and-start-geniex">2.3 Install and start GenieX</h3>
+<p>The full bundle includes Qwen. For the first installation, run this in A.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd /home/arduino/iq8-media
+bash install-iq8-geniex.sh geniex-ff36b81-arm64-stock-1078.tar.gz
+</code></pre></div>
+<p>If you <a href="https://qaihub-public-assets.s3.us-west-2.amazonaws.com/qai-hub-models/models/qwen3_4b_instruct_2507/releases/v0.66.0/qwen3_4b_instruct_2507-geniex_qairt-w4a16-qualcomm_qcs8275.zip">downloaded Qwen3-4B-Instruct-2507 v0.66.0 for QCS8275 (w4a16) separately</a>, skip the full-bundle command above. Extract the model, rename the folder that directly contains <code>part1_of_4.bin</code> and <code>tokenizer.json</code> to <code>qwen-model</code>, and put it inside <code>iq8-media/</code>. Install with the following commands.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd /home/arduino/iq8-media
+bash install-iq8-geniex.sh geniex-runtime-ff36b81-arm64-stock-1078.tar.gz \
+  ~/iq8-geniex /home/arduino/iq8-media/qwen-model
+</code></pre></div>
+<p>After <code>Installed GenieX and Qwen</code> appears, start the service in A. After a reboot, this is the only GenieX command you need.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">bash ~/iq8-geniex/geniex.sh
+</code></pre></div>
+<p>Leave A open until you see <code>Model ready</code>. The first load took 21–40 seconds on our bench. By default the idle model stays loaded for 86400 seconds. Set <code>GENIEX_KEEPALIVE</code> to change this.</p>
+<p>In C, ask the model to reply with just the word READY.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">curl -sS --fail-with-body http://127.0.0.1:18181/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{&quot;model&quot;:&quot;qualcomm/Qwen3-4B-Instruct-2507&quot;,
+       &quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Reply with exactly READY&quot;}],
+       &quot;temperature&quot;:0,&quot;max_tokens&quot;:16}'
+</code></pre></div>
+<p>Check that <code>content</code> in the JSON response reads <code>READY</code>. Omit <code>:w4a16</code> from the model name. Keep the LAN connection and repeat the test with internet access disconnected.</p>
+<p>For HTTP 500, save the response and logs from A. Check that only one instance uses port <code>18181</code>. If a runtime library is missing, check that both links below point to libraries in the same directory.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">ls -l ~/iq8-geniex/runtime/usr/lib/aarch64-linux-gnu/lib{atomic,OpenCL}.so.1
+</code></pre></div>
+<p>GenieX runs Qwen on the Hexagon NPU through QAIRT and QNN. The w4a16 model uses 4-bit weights and 16-bit activations.</p>
+<p>You can leave GenieX off for Parts 3–5.</p>
+<figure><a href="media/fig-2-2.png" target="_blank" title="Open full-size figure"><img alt="Figure 2-2. How a local text request reaches Qwen" src="media/fig-2-2.png"></a><figcaption>Figure 2-2. How a local text request reaches Qwen</figcaption></figure>
+<h2 id="3-build-the-ros-2-workspace">3. Build the ROS 2 workspace</h2>
+<h3 id="31-install-the-native-dependencies">3.1 Install the native dependencies</h3>
+<p>Run the drivers, SDKs, inference tools, ROS 2 nodes and course services directly on IQ8 under Ubuntu 24.04 ARM64 and ROS 2 Jazzy. Do not use Docker or Podman. If a vendor only supplies x86 or Humble binaries, obtain the source and port it to the board. Cross-distribution messaging cannot replace that port.</p>
+<p>Use a regular account with <code>sudo</code> privileges. Before the first installation, check that <code>~/iq8-openclaw-dev</code> does not already exist.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd /home/arduino/iq8-media
+bash install-iq8-motion-vision.sh motion-vision-ff36b81-arm64-noble.tar.gz
+</code></pre></div>
+<p>The offline installer sets up dependencies, Panthera SDK source, patched QIR and camera device rules. It also creates a Python 3.12 virtual environment named <code>.venv</code>.</p>
+<p>If you see <code>No downgrade will be performed</code>, send the conflicting package names, versions and log to the maintainer. Avoid forcing a downgrade.</p>
+<h3 id="32-build-and-check-the-linked-libraries">3.2 Build and check the linked libraries</h3>
+<p>Sign back in to IQ8 after installation and open B. Load Jazzy, the virtual environment and the QIR paths, then build the workspace.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+colcon build --symlink-install --cmake-args \
+  -DPython3_EXECUTABLE=&quot;$PWD/.venv/bin/python3&quot;
+</code></pre></div>
+<p>Look for <code>Summary: 10 packages finished</code>. If the build fails, start with the first error in the log. After a successful build, check which inference library the QNN extension loads.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+ldd &quot;$(find install/openclaw_grasp_qnn -name '_openclaw_qnn*.so' -print -quit)&quot; \
+  | grep libqrb_inference_manager
+</code></pre></div>
+<p><code>libqrb_inference_manager.so.0</code> should resolve to <code>~/iq8-openclaw-dev/.iq8-runtime/qir-install/lib/</code>. Otherwise check <code>offline/env.bash</code>, the full <code>ldd</code> output and the QIR path in <code>CMakeCache.txt</code>.</p>
+<p>In Figure 3-1, <code>request_grasp.py</code> publishes the target word on <code>/grasp/request</code> and listens for <code>REQUEST_ACCEPTED</code> on <code>/vision/status</code>. ROS 2 calls each publish-and-subscribe channel a topic.</p>
+<p>To get a frame, the vision node calls a service, <code>/camera/capture_rgbd</code>, and waits for a matching image pair. It publishes the pose directly on <code>/vision/grasp_target</code>. The coordinator only aggregates status.</p>
+<figure><a href="media/fig-3-1.png" target="_blank" title="Open full-size figure"><img alt="Figure 3-1. ROS 2 nodes, topics and service calls" src="media/fig-3-1.png"></a><figcaption>Figure 3-1. ROS 2 nodes, topics and service calls</figcaption></figure>
+<h3 id="33-test-the-camera">3.3 Test the camera</h3>
+<p>If the workspace is already built, start here. Connect Aurora over USB 3.0, remove the protective film and close any program using the camera. Start the camera service in B and keep the window open.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+export ROS_DOMAIN_ID=74 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+bash tools/start_rgbd.sh
+</code></pre></div>
+<p>In C, check the Python path and capture dependencies, then inspect topics and frame rate.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+source tools/ros_environment.sh
+openclaw_source_ros_environment &quot;$PWD&quot;
+export ROS_DOMAIN_ID=74 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+which python3
+python3 -c 'import rclpy, cv2, cv_bridge, message_filters, numpy
+print(&quot;capture dependencies ok&quot;)'
+ros2 topic list | grep -E '^/(aurora|camera)'
+ros2 topic hz /aurora/rgb/image_raw --window 30
+</code></pre></div>
+<p><code>which python3</code> should point to the workspace's <code>.venv/bin/python3</code>. Look for <code>capture dependencies ok</code> and topics for color, depth and camera intrinsics. Once the color frame rate updates continuously, press <code>Ctrl+C</code> in C to stop measuring.</p>
+<p>Keep B running for <a href="#41-capture-and-verify-rgb-d-frames">Section 4.1</a>. If you stop here, press <code>Ctrl+C</code> in B to close the camera service.</p>
+<h2 id="4-locate-the-loaf-in-3d">4. Locate the loaf in 3D</h2>
+<p>Use a live Aurora camera with arm control off. Frame capture needs neither calibration nor GenieX or OpenClaw. You'll need the calibration file for the pose check in <a href="#444-test-vision-with-arm-control-off">Section 4.4.4</a>.</p>
+<p>In a fresh terminal C, load the virtual environment and libraries with <code>offline/env.bash</code>, followed by ROS 2 and the workspace. B and C both use domain 74 and local discovery. Later, <code>source ./setup.bash</code> replaces lines 3 and 4 below.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+source tools/ros_environment.sh
+openclaw_source_ros_environment &quot;$PWD&quot;
+export ROS_DOMAIN_ID=74 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+</code></pre></div>
+<h3 id="41-capture-and-verify-rgb-d-frames">4.1 Capture and verify RGB-D frames</h3>
+<p>Connect just one Aurora. If the camera service from <a href="#33-test-the-camera">Section 3.3</a> is still running, skip this step. Otherwise start it in B.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+export ROS_DOMAIN_ID=74 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+bash tools/start_rgbd.sh
+</code></pre></div>
+<p>Center the loaf in the image with some tabletop visible on every side. In C, check Python and the dependencies in <code>.venv</code>, then capture for ten seconds.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+source tools/ros_environment.sh
+openclaw_source_ros_environment &quot;$PWD&quot;
+export ROS_DOMAIN_ID=74 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+which python3
+python3 -c 'import rclpy, cv2, cv_bridge, message_filters, numpy
+print(&quot;capture dependencies ok&quot;)'
+python3 tools/capture_rgbd.py /tmp/iq8-course-rgbd --seconds 10
+ls -lh /tmp/iq8-course-rgbd
+</code></pre></div>
+<p>Open <code>capture.json</code>. Check that <code>paired_frames ≥ 2</code> and <code>paired_fps &gt; 0</code>. In each pair, <code>color_stamp_ns</code> and <code>depth_stamp_ns</code> must match and be nonzero. Capture again to confirm the timestamps advance.</p>
+<p>Open <code>rgb.png</code> for color. The raw <code>depth.png</code> stores millimeters as 16-bit integers and may look black. Check for nonzero depth pixels and compare the dimensions with the color image and the intrinsics record. Generate <code>depth_view.png</code> below to compare outlines. Always measure depth from the raw file.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+source ./setup.bash
+export ROS_DOMAIN_ID=74 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+python3 - &lt;&lt;'PY'
+import cv2, numpy as np
+depth = cv2.imread('/tmp/iq8-course-rgbd/depth.png', cv2.IMREAD_UNCHANGED)
+valid = depth &gt; 0
+lo, hi = np.percentile(depth[valid], [2, 98])
+view = np.zeros(depth.shape, dtype=np.uint8)
+view[valid] = np.clip((depth[valid] - lo) / max(hi - lo, 1) * 255, 0, 255)
+cv2.imwrite('/tmp/iq8-course-rgbd/depth_view.png',
+            cv2.applyColorMap(view, cv2.COLORMAP_JET))
+print('depth dtype:', depth.dtype, 'valid:', valid.mean(),
+      'range(mm):', int(depth[valid].min()), int(depth[valid].max()))
+PY
+</code></pre></div>
+<figure><a href="media/fig-4-1.png" target="_blank" title="Open full-size figure"><img alt="Figure 4-1. Color frame" src="media/fig-4-1.png"></a><figcaption>Figure 4-1. Color frame</figcaption></figure>
+<figure><a href="media/fig-4-2.png" target="_blank" title="Open full-size figure"><img alt="Figure 4-2. False-color depth from the same frame pair" src="media/fig-4-2.png"></a><figcaption>Figure 4-2. False-color depth from the same frame pair</figcaption></figure>
+<p><code>aurora_node</code> requests 640 × 400 at 12 fps with a depth range of 150–4000 mm. The driver requires identical hardware timestamps within a pair and reports an error if it goes over two seconds without a complete pair.</p>
+<p><code>camera_node</code> pairs incoming images within a 50 ms window and caches intrinsics separately. The capture service requires a pair received within the last second and positive focal lengths <code>fx</code> and <code>fy</code>.</p>
+<p>Keep B running. Run the whole block in C, then repeat the last two lines twice. Pause briefly between calls so the camera can deliver a fresh frame.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+source ./setup.bash
+export ROS_DOMAIN_ID=74 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+ros2 service call /camera/capture_rgbd \
+  openclaw_grasp_interfaces/srv/CaptureRgbd '{}'
+</code></pre></div>
+<p>All three calls should report <code>success=True</code>. Within each pair the timestamps should match, and <code>captured_at</code> should increase across calls. Otherwise check <code>/camera/status</code>, the first error in B, USB and competing camera users. Press <code>Ctrl+C</code> in B to release the camera when done.</p>
+<h3 id="42-convert-a-pixel-to-camera-coordinates">4.2 Convert a pixel to camera coordinates</h3>
+<p>Pick a pixel on the loaf. Record its column u and row v. To locate it in 3D, you need its depth and the camera intrinsics. Skip pixels with zero depth.</p>
+<p>Arrange <code>camera_info.k</code> from <code>capture.json</code> row by row into a 3 × 3 matrix K. The focal lengths <code>fx</code> and <code>fy</code> are K[0,0] and K[1,1]. The principal point <code>cx</code>, <code>cy</code> is at K[0,2] and K[1,2]. The following equations give coordinates in meters.</p>
+<div class="snippet"><div class="bar">text<button>Copy</button></div><pre><code class="language-text">Z = depth_mm / 1000
+X = (u - cx) × Z / fx
+Y = (v - cy) × Z / fy
+</code></pre></div>
+<p>Looking out from the camera, X points right, Y down and Z forward. A depth of 552 mm means <code>Z = 0.552 m</code> along the optical axis. The straight-line distance to the optical center is <code>√(X² + Y² + Z²)</code>.</p>
+<h3 id="43-detect-the-loaf-and-isolate-its-outline">4.3 Detect the loaf and isolate its outline</h3>
+<figure><a href="media/fig-4-3.png" target="_blank" title="Open full-size figure"><img alt="Figure 4-3. From a color image and a depth map to a grasp pose" src="media/fig-4-3.png"></a><figcaption>Figure 4-3. From a color image and a depth map to a grasp pose</figcaption></figure>
+<p>With the prompt <code>bread .</code>, GroundingDINO produces 900 candidate boxes. The vision node filters and sorts them, then takes the first box with a score of at least 0.50.</p>
+<p>The box usually includes some tabletop. SAM ViT-B takes the image and box and produces a 160 × 160 score map. The program enlarges the map, removes padding and restores the original dimensions. Pixels scoring above zero form the object mask. Processing stops if the mask contains fewer than 100 pixels.</p>
+<p><code>qnn_segmentation.py</code> reuses three QNN models for detection, encoding and decoding. If the first inference reports <code>Input tensor 5 data type is not supported!</code>, check <code>qir-bool8.patch</code>, the QIR library path and the model versions. Our bench used QAIRT <code>2.49.0-0ubuntu1~bpo24.04.2</code> and patched QIR <code>000e897</code>.</p>
+<h3 id="44-calculate-and-verify-the-grasp-pose">4.4 Calculate and verify the grasp pose</h3>
+<h4 id="441-transform-the-point-cloud">4.4.1 Transform the point cloud</h4>
+<p>Back-project every pixel with valid depth inside the mask to obtain a cloud of points on the loaf. With at least 22 points, the program removes statistical outliers using Open3D (<code>nb_neighbors=20</code>, <code>std_ratio=2.0</code>).</p>
+<p>To move from the camera frame to the arm base frame <code>base_link</code>, use <code>P_base = R · P_camera + t</code>. <a href="#5-calibrate-the-camera-with-15-points">Part 5</a> determines the rotation matrix R and translation vector t.</p>
+<p>In <code>active.yaml</code>, <code>camera_to_robot</code> contains three translations in meters followed by xyz Euler angles in radians. The six values must not all be near zero.</p>
+<p>Only points above the table survive this step, so <code>z &gt; table_height_robot</code>. The table height must be a finite value in meters.</p>
+<h4 id="442-choose-where-to-close-the-gripper">4.4.2 Choose where to close the gripper</h4>
+<p>The medians of the remaining X and Y coordinates give the horizontal center. For height, keep points between the 25th and 75th percentiles of X. This middle band must contain at least 20 points. The 75th percentile of their Z values gives the closing height.</p>
+<p>The gripper starts its descent 0.10 m above the highest point of the object. This includes a 0.02 m margin and a 0.08 m approach. The full descent also covers the distance from the top of the loaf to the closing height.</p>
+<p>Both poses share the same horizontal coordinates and gripper orientation. Changing <code>grasp_offset</code> shifts both poses.</p>
+<p>Tool X points along the gripper's approach axis and tool Y along the closing direction. At a 75° approach angle the gripper tilts 15° from vertical, yet still descends vertically along base Z. In a top grasp, the gripper orientation stays fixed as the cloud's principal axis changes.</p>
+<h4 id="443-read-the-target-message">4.4.3 Read the target message</h4>
+<p><code>vision_node</code> publishes a <code>GraspTarget</code> on <code>/vision/grasp_target</code>. The final pose is <code>grasp_pose</code> and the approach pose is <code>pre_grasp_pose</code>. Positions use meters and orientations use quaternions <code>(x, y, z, w)</code>. The message carries the camera timestamp and the detection score in <code>confidence</code>.</p>
+<p>A target message means vision found a pose. The planner still needs to check reachability, joint limits and collisions.</p>
+<h4 id="444-test-vision-with-arm-control-off">4.4.4 Test vision with arm control off</h4>
+<p><strong>First setup:</strong> Complete <a href="#5-calibrate-the-camera-with-15-points">Part 5</a> now, then return here. You need <code>src/openclaw_grasp_calibration/calibration_data/active.yaml</code> from this bench. Never use an empty file or copy extrinsics from another setup.</p>
+<p>Stop other camera services. Start no-arm mode in B. Open C1, C2 and C3 for status, target messages and requests respectively.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+export ROS_DOMAIN_ID=74 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+bash tools/start_grasp.sh start_arm:=false
+</code></pre></div>
+<p>In C1, list the nodes and listen for vision status. Expect <code>aurora_node</code>, <code>camera_node</code>, <code>vision_node</code> and <code>grasp_coordinator_node</code>. If <code>arm_node</code> or <code>trajectory_planner</code> appears, stop the test and investigate.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+source ./setup.bash
+export ROS_DOMAIN_ID=74 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+ros2 node list
+ros2 topic echo /vision/status
+</code></pre></div>
+<p>In C2, subscribe before sending a request. The vision node publishes only when it has a target.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+source ./setup.bash
+export ROS_DOMAIN_ID=74 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+ros2 topic echo /vision/grasp_target --once
+</code></pre></div>
+<p>Once both listeners are ready, send one request from C3.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+source ./setup.bash
+export ROS_DOMAIN_ID=74 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+python3 tools/request_grasp.py --target bread --timeout 10
+</code></pre></div>
+<p>Acceptance in C3 means processing may still be underway. The <code>--timeout 10</code> option only limits the wait for readiness and acceptance. Before sending another request, wait for <code>TARGET_READY</code> or <code>ERROR</code> in C1. A successful run looks like this.</p>
+<div class="snippet"><div class="bar">text<button>Copy</button></div><pre><code class="language-text">REQUEST_ACCEPTED: bread
+DETECTING: bread
+TARGET_READY: bread, vision time 1.21 s
+</code></pre></div>
+<p>Open the matching <code>dino_*.jpg</code> and <code>sam_*.jpg</code> in <code>/tmp/grab_debug/</code>. Does the green box enclose the loaf? Does the red mask spill onto the table or nearby objects?</p>
+<figure><a href="media/fig-4-4.jpg" target="_blank" title="Open full-size figure"><img alt="Figure 4-4. Detection box" src="media/fig-4-4.jpg"></a><figcaption>Figure 4-4. Detection box</figcaption></figure>
+<figure><a href="media/fig-4-5.jpg" target="_blank" title="Open full-size figure"><img alt="Figure 4-5. Segmentation mask for the same request" src="media/fig-4-5.jpg"></a><figcaption>Figure 4-5. Segmentation mask for the same request</figcaption></figure>
+<p>In C2, check <code>header.frame_id=base_link</code>, <code>target_name=bread</code>, <code>suggested_gripper_position=0.0</code> and <code>confidence</code>. Both positions use meters. Expect equal orientation quaternions and a pre-grasp point directly above the grasp point. Check calibration first if the grasp lands below the table or well off the loaf.</p>
+<p><strong>In no-arm mode only</strong>, try <code>zebra</code> to see what happens when the object is absent. Command-line requests bypass the plugin vocabulary, so the result depends on the scene. Press <code>Ctrl+C</code> in B and any remaining listeners when done.</p>
+<h2 id="5-calibrate-the-camera-with-15-points">5. Calibrate the camera with 15 points</h2>
+<p>At each of 15 positions, record the same probe tip in two coordinate frames, the camera and the arm base.</p>
+<p>Follow the site shutdown procedure for any grasp or camera service. Check that the camera and serial port are free. Run calibration in B and check serial and motor feedback in C. Load the environment each time you open C.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+source tools/ros_environment.sh
+openclaw_source_ros_environment &quot;$PWD&quot;
+export ROS_DOMAIN_ID=74 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+</code></pre></div>
+<h3 id="51-wire-and-power-the-arm">5.1 Wire and power the arm</h3>
+<p>Have the operator secure the base and check motor zero positions, DIP switches, power and the emergency stop. Students must leave assembly and mains wiring to qualified staff.</p>
+<p>With power off, connect the arm to CAN1 (slave arm) on the Livelybot board and connect the board to IQ8 over USB. Use the separate 24 V, 15 A supply for the arm.</p>
+<figure><a href="media/fig-5-1a.jpg" target="_blank" title="Open full-size figure"><img alt="Figure 5-1a. Livelybot connections for one arm" src="media/fig-5-1a.jpg"></a><figcaption>Figure 5-1a. Livelybot connections for one arm</figcaption></figure>
+<figure><a href="media/fig-5-1b.jpg" target="_blank" title="Open full-size figure"><img alt="Figure 5-1b. Both buttons lit on the reference board" src="media/fig-5-1b.jpg"></a><figcaption>Figure 5-1b. Both buttons lit on the reference board</figcaption></figure>
+<p>Both buttons in Figure 5-1b are lit. Check the instructions supplied with your board revision. Stop if the connectors differ or you cannot confirm the motor enable state.</p>
+<blockquote>
+<p><strong>Emergency procedure.</strong> For uncontrolled motion, unexpected closing, unusual noise, odor, smoke or tangled cables, immediately follow the site's emergency stop or power isolation procedure to cut arm power. Alert the operator. Never block motion by hand, unplug USB first or repeatedly cycle power.</p>
+</blockquote>
+<h3 id="52-check-serial-and-motor-feedback">5.2 Check serial and motor feedback</h3>
+<p>List serial devices in C. Find the name containing <code>usb-Livelybot_Livelybot_Communication_Board_</code> and ending in <code>-if00</code>.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+source ./setup.bash
+export ROS_DOMAIN_ID=74 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+ls -l /dev/serial/by-id/
+</code></pre></div>
+<p>Record the full path under <code>/dev/serial/by-id/</code> and open the motor configuration file.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">nano ~/iq8-openclaw-dev/config/6dof_Panthera_params1.yaml
+</code></pre></div>
+<p>Set <code>robot.serial_port</code> to that path. The serial number below is an example. Preserve indentation and leave every other field unchanged, including the spelling of <code>Seial_baudrate: 4000000</code>.</p>
+<div class="snippet"><div class="bar">yaml<button>Copy</button></div><pre><code class="language-yaml">  serial_port: &quot;/dev/serial/by-id/usb-Livelybot_Livelybot_Communication_Board_2024051701-if00&quot;
+</code></pre></div>
+<p>Press <code>Ctrl+O</code>, Enter, then <code>Ctrl+X</code>. Read motor feedback in C. The script asks the board for seven motors and sends no motion commands.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+source ./setup.bash
+export ROS_DOMAIN_ID=74 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+python3 tools/read_arm_state.py
+</code></pre></div>
+<p>Check the CAN1 firmware version, then the seven angles for J1–J6 and the gripper. All seven fault codes must be zero. The script prints the full set of angles once and continues publishing the first six joints.</p>
+<p>Press <code>Ctrl+C</code> to release the port. If feedback is missing, angles look wrong or a fault code is nonzero, stop before calibration. Verify the device path and have the operator check power, motor enable and DIP switches.</p>
+<h4 id="if-the-serial-port-is-busy-maintainers">If the serial port is busy (maintainers)</h4>
+<p>Identify the process with <code>sudo fuser -v /dev/serial/by-id/&lt;device-name&gt;</code>. Shut down any previous driver normally.</p>
+<p>If Arduino Router owns the port, run <code>systemctl cat arduino-router.service</code>. Only if <code>ExecStart</code> incorrectly uses Livelybot <code>if00</code>, move the Router to Arduino <code>if01</code> as follows.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">ls -d /dev/serial/by-id/usb-Arduino_Arduino_Generic_board_*-if01
+sudo mkdir -p /etc/systemd/system/arduino-router.service.d
+sudo nano /etc/systemd/system/arduino-router.service.d/override.conf
+</code></pre></div>
+<p>Replace the example path after <code>--serial-port</code> with the full path you found. If a <code>[Service]</code> section exists, replace only its startup entry. Keep the empty <code>ExecStart=</code> to clear the previous command.</p>
+<div class="snippet"><div class="bar">ini<button>Copy</button></div><pre><code class="language-ini">[Service]
+ExecStart=
+ExecStart=/usr/bin/arduino-router --unix-port /var/run/arduino-router.sock --serial-port /dev/serial/by-id/usb-Arduino_Arduino_Generic_board_&lt;local-serial-number&gt;-if01 --serial-baudrate 115200
+</code></pre></div>
+<p>Save, reload and check the service.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">sudo systemctl daemon-reload
+sudo systemctl restart arduino-router.service
+systemctl is-active arduino-router.service
+systemctl show arduino-router.service -p ExecStart --value
+</code></pre></div>
+<p>Confirm <code>active</code> and an Arduino <code>if01</code> startup path. Run <code>python3 tools/read_arm_state.py</code> again. Feedback checks, calibration and grasping need exclusive access to the serial port.</p>
+<h3 id="53-how-the-two-frames-line-up">5.3 How the two frames line up</h3>
+<p>This is an eye-to-hand setup. The camera sits outside the arm. Keep the camera and arm base fixed throughout calibration.</p>
+<p>The camera uses the tip pixel and its depth to reconstruct a 3D point. On the arm side, forward kinematics gives the nominal tool center point (TCP) pose from the joint angles. Add the measured probe length L along tool X to get <code>p_tip = p_nominal + R_tool · [L, 0, 0]ᵀ</code>.</p>
+<p>Both readings describe the same point only if the probe stays still. That's why the program checks it again after freezing the image.</p>
+<h3 id="54-rehearse-then-start-calibration">5.4 Rehearse, then start calibration</h3>
+<p>Check that all planned points are visible. Remove reflective objects and obstructions. Prepare a rigid probe and a measuring tool, and locate the nominal TCP. The gripper opens on startup. Wait for homing to finish before fitting the probe.</p>
+<p>In B, rehearse selecting a pixel and reading depth in camera-only mode. The arm stays off and calibration cannot be activated.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+export ROS_DOMAIN_ID=74 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+bash tools/start_calibration.sh camera_only:=true
+</code></pre></div>
+<p>Open the full link from B in your computer's browser, <code>http://&lt;IQ8 IP&gt;:8080/#&lt;operator_key&gt;</code>. Without the key the page is read-only. Keep the link and screenshots private. If no link appears, check the LAN and restart the service.</p>
+<p>On <code>Camera-only check</code>, click <code>Freeze</code>, select a point and click <code>Confirm tip</code>. Compare your click with the depth sample location and the millimeter reading. For odd depths, check exposure and missing depth data, then use <code>Reposition and recapture</code>.</p>
+<p>Use <code>Ctrl+C</code> only to exit the camera-only rehearsal. To leave via the browser, click <code>Cancel</code> and <code>Close session</code>, then wait for B to exit.</p>
+<blockquote>
+<p><strong>Full calibration starts arm motion immediately.</strong> Remove the probe, clear the path and check the emergency stop. The operator must be ready to support the arm before the joints release. Only then run the following in B.</p>
+</blockquote>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+export ROS_DOMAIN_ID=74 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+bash tools/start_calibration.sh
+</code></pre></div>
+<p>The gripper opens to 1.8 rad and all six joints return to zero (HOME). Wait for <code>IDLE: 已归位，夹爪已完全打开</code> (“Homed, gripper fully open”) and a stationary arm. Open the full link from this launch.</p>
+<h3 id="55-mount-the-probe-and-collect-points">5.5 Mount the probe and collect points</h3>
+<p>Use Figure 5-2 to identify the seating point and measurement reference. For desktop samples, let the tip just touch the table as in Figure 5-3.</p>
+<figure><a href="media/fig-5-2.jpg" target="_blank" title="Open full-size figure"><img alt="Figure 5-2. Measure the probe extension" src="media/fig-5-2.jpg"></a><figcaption>Figure 5-2. Measure the probe extension</figcaption></figure>
+<figure><a href="media/fig-5-3.jpg" target="_blank" title="Open full-size figure"><img alt="Figure 5-3. Touch the tabletop with the tip" src="media/fig-5-3.jpg"></a><figcaption>Figure 5-3. Touch the tabletop with the tip</figcaption></figure>
+<p>Plan all 15 positions first. Spread points 1–8 across the left, right, front, back and center of the table. For points 9–12, raise the tip 80–120 mm above the table. Vary both height and horizontal position.</p>
+<p>Fit the rotation and translation with the first 12 points. Reserve two new table points and one new raised point for independent validation. If a capture fails, retry that point as shown in step 05.</p>
+<figure><a href="media/fig-5-4.png" target="_blank" title="Open full-size figure"><img alt="Figure 5-4. Collect, fit and validate 15 points" src="media/fig-5-4.png"></a><figcaption>Figure 5-4. Collect, fit and validate 15 points</figcaption></figure>
+<p>Mount the probe on the calibration page and use one measured length for all 15 points.</p>
+<ol>
+<li>At <code>Mount the calibration probe</code>, center the probe, keep fingers clear and click <code>Close gripper</code>. The gripper closes toward 0.0 rad at 0.20 rad/s with a torque limit of 0.50 N·m.</li>
+<li>Check that the probe is secure. Measure from the nominal TCP to the tip along the tool axis. Enter the distance in <code>Extra probe length (mm)</code>. It must be above 0 and at most 1000 mm. Recheck the length saved in <code>probe.yaml</code> at the next calibration.</li>
+<li><strong>Support the arm before clicking <code>Confirm length and release joints</code>.</strong> Once the joints release, guide the probe by hand.</li>
+</ol>
+<figure><a href="media/fig-5-5.jpg" target="_blank" title="Open full-size figure"><img alt="Figure 5-5. The probe mounting prompt in the calibration interface" src="media/fig-5-5.jpg"></a><figcaption>Figure 5-5. The probe mounting prompt in the calibration interface</figcaption></figure>
+<p>Repeat the sequence below for each point. Support the arm and probe before every joint release. Stay clear during automatic motion.</p>
+<ol>
+<li>In <code>TEACH_MODE</code>, move the tip to the requested position. Once it is still and clearly visible, click <code>Freeze</code>. The program holds the pose and reads the TCP and synchronized frames. If the camera is still starting, it retries every 0.2 seconds for up to 30 seconds.</li>
+<li>Click the tip in the frozen image. Yellow marks your click and red marks the sampled depth. They may differ because the program searches within ±4 px for at least three connected pixels whose depths differ by at most 30 mm. Use <code>Clear selection</code> for a misplaced click or <code>Reposition and recapture</code> for invalid depth.</li>
+<li>Hold still and click <code>Confirm tip</code>. The two tip readings must agree within 2 mm. <strong>Keep supporting the arm. The joints may release after confirmation.</strong> For <code>TCP moved</code>, <code>TCP check failed</code> or <code>Capture failed</code>, support the arm, reposition and retry. Wait for <code>[ACCEPT]</code> before moving on.</li>
+</ol>
+<p>If the probe length was wrong, restart at point 1. To leave early, support the arm and click <code>Cancel</code>. At <code>Session cancelled</code>, check the joint state and whether the probe is still held. Automatic return is not guaranteed after cancellation. Wait for the operator to secure the arm before clicking <code>Close session</code>.</p>
+<p>If <code>Calibration stopped</code> appears, check the terminal error and hardware state first. Leave cables and power connected.</p>
+<p>Look in <code>~/iq8-openclaw-dev/src/openclaw_grasp_calibration/calibration_data/sessions/&lt;timestamp&gt;/</code> for color and depth images by point number. <code>progress.json</code> tracks collection and <code>session.json</code> stores validation results.</p>
+<h3 id="56-validate-activate-and-return-home">5.6 Validate, activate and return home</h3>
+<p>The program fits a rigid transform to the first 12 pairs. It converts each camera point to base coordinates and measures the distance to the arm reading. Points with residuals of 20 mm or less are inliers. The program refits using these inliers. Table height is the median base Z of the eight table samples used for fitting.</p>
+<p>Even 15 samples can fail if they cluster together. You need at least ten inliers, including seven on the table and three raised. Table inliers must span at least 0.15 m in X and 0.10 m in Y, with a second singular value of at least 0.05 m for their planar distribution. Median Z must differ by at least 0.06 m between groups. If coverage fails, redistribute the points.</p>
+<p>For the three held-out points, mean error must be at most 10 mm, maximum error at most 20 mm and maximum absolute height error at most 10 mm. Any failure gives <code>Activation unavailable</code>.</p>
+<p>Click <code>Activate calibration</code> to write a passing result to <code>calibration_data/active.yaml</code>. Choose <code>Finish without activating</code> to keep the previous calibration.</p>
+<p>Activation backs up the old file in <code>calibration_data/backups/</code> and resets <code>grasp_offset</code> to zero. Recheck any previous adjustments. Recalibrate after replacing or moving the camera or shifting the arm base.</p>
+<p>Return the arm safely regardless of validation or activation. At <code>Prepare for automatic return</code>, follow the prompt to catch the probe. Clear the path and check the emergency stop before clicking <code>Release probe and return home</code>.</p>
+<p><code>/arm/finish_calibration</code> checks for at least 0.15 rad of clearance from each joint limit (<code>calibration_return_limit_margin_rad</code>). It then checks planning and inverse kinematics for a vertical lift of 0.08 m (<code>calibration_return_lift_m</code>). On success the gripper opens, the arm lifts and returns to HOME, and the page shows <code>RETURNED_HOME</code>.</p>
+<p>At <code>Manual return required</code>, <strong>support both arm and probe first</strong>, then click <code>I am supporting the arm and probe</code>. The gripper opens and the joints disengage. The operator must support the arm continuously while slowly guiding it HOME. Click <code>Confirm manual return complete</code> and check for <code>MANUAL_RETURN_DONE</code>.</p>
+<p>Check that motion has stopped, the probe is out and the arm cannot drop on exit. Click <code>Close session</code>. Wait for the calibration process in B to exit before starting the grasp service.</p>
+<p>After first activation, return to <a href="#444-test-vision-with-arm-control-off">Section 4.4.4</a> for the no-arm vision test.</p>
+<h2 id="6-pick-up-bread-from-a-browser-request">6. Pick up bread from a browser request</h2>
+<p>After calibration, remove the probe and test the browser and vision with arm control off. When both pass, ask the instructor to clear the arm for motion. Direct ROS requests from C need neither A nor D.</p>
+<h3 id="61-install-and-start-openclaw">6.1 Install and start OpenClaw</h3>
+<p>Check that the ROS workspace is installed and <code>~/iq8-openclaw</code> does not yet exist. Run <code>ip -br -4 addr</code> and verify exactly one global IPv4 address on <code>end0</code>. Install the Gateway, plugin and grasp skill in C.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd /home/arduino/iq8-media
+bash install-iq8-openclaw.sh openclaw-ff36b81-arm64-stock-1078.tar.gz
+source ~/.bashrc
+openclaw skills install /home/arduino/iq8-media/grasp-object
+openclaw skills info grasp-object
+</code></pre></div>
+<p>The last command should show <code>grasp-object</code> as <code>Ready</code>. Without <code>SKILL.md</code>, a message naming an object prompts installation and sends no grasp request.</p>
+<p>When troubleshooting, distinguish the plugin's ROS workspace <code>~/iq8-openclaw-dev</code> from the skill installation under <code>~/iq8-openclaw/state/workspace</code>.</p>
+<p>After installation or a reboot, start GenieX in A and wait for <code>Model ready</code>. Skip this if it is already running.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">bash ~/iq8-geniex/geniex.sh
+</code></pre></div>
+<p>Start the Gateway in D and wait for <code>[gateway] ready</code>.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">openclaw gateway run
+</code></pre></div>
+<p>In C, load the environment and check the calibration file, local model and Gateway.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+source tools/ros_environment.sh
+openclaw_source_ros_environment &quot;$PWD&quot;
+export ROS_DOMAIN_ID=74 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+ls -l ~/iq8-openclaw-dev/src/openclaw_grasp_calibration/calibration_data/active.yaml
+curl -fsS http://127.0.0.1:18181/v1/models
+curl -fsS http://127.0.0.1:18789/readyz
+</code></pre></div>
+<p>Look for the calibration file, <code>qualcomm/Qwen3-4B-Instruct-2507</code> in the model list and <code>"ready":true</code> from the Gateway. On first use, also send the test request in <a href="#23-install-and-start-geniex">Section 2.3</a> to verify an actual reply.</p>
+<h4 id="pair-the-browser">Pair the browser</h4>
+<p>On the same lab LAN, open <code>http://&lt;IQ8 end0 address&gt;:18789/</code> on your computer. For the first connection, run this in C and enter only the value inside the quotes. HTTP carries the token in plain text. Keep the port off the public internet and never share or screenshot the token.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">grep -o '&quot;token&quot;: *&quot;[^&quot;]*&quot;' ~/iq8-openclaw/state/openclaw.json
+</code></pre></div>
+<p>Run <code>openclaw devices list</code>. Verify the pending request belongs to your browser, replace <code>&lt;Request ID&gt;</code> below with its ID, then refresh the page after approval.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">openclaw devices approve &quot;&lt;Request ID&gt;&quot;
+</code></pre></div>
+<p>If the LAN address changes, stop the Gateway with <code>Ctrl+C</code> in D. Update the binding and allowed origins in C. Restart the Gateway and reuse the original token.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">python3 ~/iq8-openclaw/prepare-openclaw.py --lan
+</code></pre></div>
+<h3 id="62-which-messages-can-move-the-arm">6.2 Which messages can move the arm?</h3>
+<blockquote>
+<p><strong>Even “Is there bread on the table?” can trigger a grasp in arm mode.</strong> Once the plugin submits a target, motion can start as soon as vision and planning pass. Intent detection can be wrong. Typing “cancel” cannot stop a submitted action. Use no-arm mode for chat and recognition tests.</p>
+</blockquote>
+<p><code>iq8-vision</code> recognizes bread (面包), carrot or carrots (萝卜 or 胡萝卜), and crayfish (小龙虾). Aliases count as one object. Specify only one kind per request. The physical trials reported here covered bread only.</p>
+<p>Qwen decides whether the user wants to inspect the current scene. On YES, the plugin looks for a target in the original message. Short commands such as <code>给我取面包</code> (“Get me the bread”) also match <code>fetchRequest</code>. With one clear target, the plugin can still submit a request if Qwen says NO, returns malformed text or times out.</p>
+<p>The intent check allows 60 seconds, the submission subprocess 15 seconds and the complete callback 77 seconds.</p>
+<p>After <code>REQUEST_ACCEPTED</code>, the browser can already reply “I've asked the camera to look for bread.” Detection may not have started yet.</p>
+<p><code>request_grasp.py</code> defaults to <code>--timeout 5</code>. It times readiness and acceptance separately. A readiness timeout occurs before publication. An acceptance timeout occurs after publication. Requests carry only a target name and no ID. If the browser times out or the outcome is unclear, check logs before doing anything else. Do not resend.</p>
+<figure><a href="media/fig-6-1.png" target="_blank" title="Open full-size figure"><img alt="Figure 6-1. One bread request, from the browser to the motors" src="media/fig-6-1.png"></a><figcaption>Figure 6-1. One bread request, from the browser to the motors</figcaption></figure>
+<h3 id="63-test-the-browser-with-arm-control-off">6.3 Test the browser with arm control off</h3>
+<p>Verify that calibration and arm services have shut down safely. Start no-arm mode in B or reuse the service from <a href="#444-test-vision-with-arm-control-off">Section 4.4.4</a>.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+export ROS_DOMAIN_ID=74 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+bash tools/start_grasp.sh start_arm:=false
+</code></pre></div>
+<p>In C1, check the nodes and subscriptions. Confirm that <code>arm_node</code> and its target subscription are absent. Wait for camera status <code>READY</code>, then keep listening for vision updates.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+source ./setup.bash
+export ROS_DOMAIN_ID=74 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+ros2 node list
+ros2 topic info /vision/grasp_target --verbose
+ros2 topic echo /camera/status --once
+ros2 topic echo /vision/status
+</code></pre></div>
+<p>First, send a single direct request from C2 to check detection independently of the browser.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+source ./setup.bash
+export ROS_DOMAIN_ID=74 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+python3 tools/request_grasp.py --target bread --timeout 10
+</code></pre></div>
+<p>Expect <code>REQUEST_ACCEPTED</code>, <code>DETECTING</code> and <code>TARGET_READY: bread</code> in C1. In no-arm mode <code>/arm/status</code> stays silent.</p>
+<p>Send <code>给我取面包</code> (“Get me the bread”) in the browser. Wait for a fresh target in C1 before trying <code>帮我看看桌上有没有面包</code> (“Can you check whether there's bread on the table?”). Compare each reply with C1 to see whether both messages triggered new requests.</p>
+<figure><a href="media/fig-6-2.png" target="_blank" title="Open full-size figure"><img alt="Figure 6-2. OpenClaw acknowledgement of a request, translated from the lab chat" src="media/fig-6-2.png"></a><figcaption>Figure 6-2. OpenClaw acknowledgement of a request, translated from the lab chat</figcaption></figure>
+<p>For capture errors after acceptance, check <code>/camera/status</code>. Service discovery and the response each get three seconds. If an image arrived, check the box, depth inside the mask, extrinsics and table height. Press <code>Ctrl+C</code> in B to stop no-arm mode after the test.</p>
+<h3 id="64-start-arm-control-and-try-one-grasp">6.4 Start arm control and try one grasp</h3>
+<blockquote>
+<p><strong>These commands open the gripper and move the arm HOME.</strong> Proceed only after the no-arm tests pass and the process has stopped. Have the instructor verify calibration, probe removal, base security, a clear workspace and a working emergency stop before running this in B.</p>
+</blockquote>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+export ROS_DOMAIN_ID=74 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+bash tools/start_grasp.sh start_arm:=true
+</code></pre></div>
+<p>Wait for <code>IDLE: 已归位，夹爪已完全打开</code> (“Homed, gripper fully open”) in B and confirm the arm has stopped. In C, check aggregate status and six-axis feedback. The final command keeps listening.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+source ./setup.bash
+export ROS_DOMAIN_ID=74 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+ros2 topic echo /grasp/status --once
+ros2 topic echo /arm/joint_states --once
+ros2 topic echo /grasp/status
+</code></pre></div>
+<p>If C stays silent, compare ROS domains and discovery settings in B and C. <code>/arm/status</code> publishes on state changes. <code>/grasp/status</code> relays vision and arm changes and adds a summary every two seconds. <code>WAITING</code> means the coordinator has yet to hear from that source.</p>
+<p>With instructor approval, send <code>请相机找面包</code> (“Ask the camera to find bread”) <strong>once</strong> in the browser. <code>REQUESTED</code> means the coordinator saw a copy. Vision publishes the actual target directly. Avoid a second command from the terminal as it may run after the first grasp.</p>
+<p>Compare C with Figure 6-3 and watch the gripper log in B. Did the loaf leave the table, slip in transit or release at HOME? At <code>ERROR</code>, stop sending requests and follow <a href="#68-troubleshooting-and-emergencies">Section 6.8</a>. Return home under <a href="#67-send-a-direct-request-or-return-home">Section 6.7</a> before exit. Closing <code>arm_node</code> directly can remove position holding.</p>
+<h3 id="65-check-the-path-before-moving">6.5 Check the path before moving</h3>
+<p><code>arm_node</code> checks that the poses use <code>base_link</code> and the grasp lies below the pre-grasp point before calling <code>/arm/plan_path</code>.</p>
+<p>MoveIt checks the round trip before motion. <code>POSE</code> solves inverse kinematics and plans to the pre-grasp point. <code>VERTICAL</code> checks descent and lift. <code>JOINT</code> plans the return HOME.</p>
+<p>The arm may stop slightly off the planned point. At pre-grasp, the program replans descent from the measured position. Before closing, it plans the lift from the actual grasp position and verifies a route home after lifting. A failed check blocks the next stage.</p>
+<p><code>REJOIN_VERTICAL</code> connects the measured pose back to the vertical path. <code>CHECK_COMMAND</code> checks for collisions between the nominal path and a corrected command.</p>
+<p>The scene models the arm and a collision box named <code>calibrated_table</code> whose top is the calibrated surface. Clear the path yourself. The scene omits the target, any held object and loose items.</p>
+<h3 id="66-follow-motion-and-interpret-grip-feedback">6.6 Follow motion and interpret grip feedback</h3>
+<p>Both a grasp and a separate return command show <code>RETURNING</code>. After a grasp the arm reaches HOME, opens the gripper, reports <code>DONE</code> and returns to <code>IDLE</code>. A separate <code>/arm/return_home</code> leaves the gripper unchanged and ends at <code>HOME_STABLE</code>.</p>
+<p>Follow steps 02–06 in Figure 6-3 for a grasp, step 07 for a separate return and step 08 for errors.</p>
+<figure><a href="media/fig-6-3.png" target="_blank" title="Open full-size figure"><img alt="Figure 6-3. Arm states during a grasp and a separate return home" src="media/fig-6-3.png"></a><figcaption>Figure 6-3. Arm states during a grasp and a separate return home</figcaption></figure>
+<p>Step 03 produces two <code>GRASPING</code> messages. First the gripper moves from 1.8 rad fully open toward 0.65 rad. It then closes from the measured opening toward 0.0 rad.</p>
+<p>Active closing stops within 0.05 rad of the target, after one second without a decrease in opening, or at the time limit of <code>max(2.00, |initial opening| / 0.30 + 0.50)</code> seconds, whichever comes first.</p>
+<p>The program reads three samples with increasing timestamps, each at most 100 ms old. Missing feedback, motor faults or invalid positions prevent lifting.</p>
+<p>Choose the column by opening, then the row by torque. The gripper counts as nearly closed if the smallest of three openings is at most 0.01 rad above the closed target. A mean absolute torque of at least 0.25 N·m counts as loaded.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Torque</th>
+<th>Nearly closed</th>
+<th>Still open</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Loaded</td>
+<td>Soft object compressed</td>
+<td>Hard object held</td>
+</tr>
+<tr>
+<td>Low</td>
+<td>Empty grip</td>
+<td>Incomplete closure with little force</td>
+</tr>
+</tbody>
+</table></div>
+<p>Compressed bread can give the same opening as an empty grip. Torque helps distinguish them. A spread above 0.01 rad triggers an opening-change warning without changing the classification.</p>
+<blockquote>
+<p><strong>The arm can still lift, return and release with an unconfirmed grip if the remaining checks pass.</strong> Verify the pickup visually, even after <code>DONE</code>.</p>
+</blockquote>
+<p>Ordinary segments allow 0.008 rad of start error. Joint speeds at the start must stay at or below 0.05 rad/s. If the entire return path stays within 0.03 rad of HOME, the program skips path correction and allows 0.01 rad of start error. Measured positions more than 0.01 rad beyond a joint limit trigger an error. Planned targets and paths must still respect the original limits.</p>
+<p>The controller targets 20 Hz. It checks feedback freshness before sending each command. All six timestamps must advance within 100 ms afterward, with at most 40 ms between axes. During vertical motion, TCP deviation from the line must stay within 12 mm and orientation error within 5°.</p>
+<p>Arrival takes six consecutive stable samples at joint speeds up to 0.05 rad/s. Drift above 0.004 rad resets the count. Pose targets also require TCP position error within 10 mm and orientation error within 5°. Excess joint speed after closing blocks the lift.</p>
+<h3 id="67-send-a-direct-request-or-return-home">6.7 Send a direct request or return home</h3>
+<p>Listen to the summary in C first. For a separate vision or arm stream, repeat the block in a new C window and change the final topic to <code>/vision/status</code> or <code>/arm/status</code>.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+source ./setup.bash
+export ROS_DOMAIN_ID=74 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+ros2 topic list | grep -E '^/(grasp|vision|arm|camera)/'
+ros2 topic echo /grasp/status
+</code></pre></div>
+<blockquote>
+<p><strong>This bypasses the browser and can trigger a grasp directly.</strong> Clear people and obstacles, start the listener and resolve any <code>ERROR</code>. Only when the arm is stationary in <code>IDLE</code> or <code>HOME_STABLE</code>, run this once in another C window.</p>
+</blockquote>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+source ./setup.bash
+export ROS_DOMAIN_ID=74 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+python3 tools/request_grasp.py --target bread --timeout 10
+</code></pre></div>
+<p>Exit code 0 means vision accepted the request. Keep B open and watch the status and actual motion.</p>
+<blockquote>
+<p><strong>A separate return moves the arm and leaves the gripper unchanged. Never use it as an emergency stop.</strong> Call the service only when the arm is stationary, hardware is available and the operator has cleared the return path.</p>
+</blockquote>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+source ./setup.bash
+export ROS_DOMAIN_ID=74 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+ros2 service call /arm/return_home std_srvs/srv/Trigger '{}'
+</code></pre></div>
+<p>After homing, the program checks up to ten rounds. For <code>success=True</code> and <code>HOME_STABLE</code>, all six joints must show errors at or below 0.006 rad and speeds at or below 0.05 rad/s for three consecutive samples.</p>
+<p>If a task is active or HOME is unstable, keep motion control running. Have the operator handle any held object according to site procedures. Verify the arm cannot drop before exiting.</p>
+<h3 id="68-troubleshooting-and-emergencies">6.8 Troubleshooting and emergencies</h3>
+<blockquote>
+<p><strong>Press the physical emergency stop immediately in danger.</strong> Examples include catching a person, cable or unintended object, sudden large movements, shaking, unusual noise, smoke, odor, pushing against a jam or failure to stop after lost communication. If power remains, have the operator confirm before switching off arm power. Never block or drag the arm by hand.</p>
+</blockquote>
+<p>Closing the terminal, pressing <code>Ctrl+C</code>, killing a node, disconnecting the network or calling <code>/arm/return_home</code> cannot replace the emergency stop. Have staff secure the scene. Once safe, save logs and images, check cables, gripper, obstacles and posture, reinitialize and verify services.</p>
+<p>At <code>ERROR</code>, stop sending requests. After failed startup homing, another target can restart homing. Never probe recovery with a new request. Confirm that the arm really stopped even if the software issued a hold command.</p>
+<p>If there is no immediate danger, read the first error in B. Follow Figure 6-4 and check all conditions in <a href="#67-send-a-direct-request-or-return-home">Section 6.7</a> before considering a return.</p>
+<figure><a href="media/fig-6-4.png" target="_blank" title="Open full-size figure"><img alt="Figure 6-4. Find the first missing event in a failed grasp" src="media/fig-6-4.png"></a><figcaption>Figure 6-4. Find the first missing event in a failed grasp</figcaption></figure>
+<h2 id="7-tune-and-retest">7. Tune and retest</h2>
+<h3 id="71-prepare-a-controlled-test">7.1 Prepare a controlled test</h3>
+<p>Choose one problem, such as excessive TCP deviation during lift. Save the configuration and logs and define when to revert. Change one parameter per round, hold the other conditions constant and record each trial.</p>
+<p>For vision checks, verify the bench calibration and camera availability. Start no-arm mode in B.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+export ROS_DOMAIN_ID=74 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+bash tools/start_grasp.sh start_arm:=false
+</code></pre></div>
+<p>For physical tests, stop the no-arm service first. <strong>This opens the gripper and homes the arm.</strong> Have the instructor check the base, probe removal, emergency stop and path before starting in B.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+export ROS_DOMAIN_ID=74 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+bash tools/start_grasp.sh start_arm:=true
+</code></pre></div>
+<p>Load the environment in C and check the nodes. No-arm mode omits <code>/arm_node</code>.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+source ./setup.bash
+export ROS_DOMAIN_ID=74 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+ros2 node list
+</code></pre></div>
+<p>The values below come from <code>~/iq8-openclaw-dev/src/openclaw_grasp_bringup/config/</code>. Use <a href="#75-verify-live-settings-and-roll-back">Section 7.5</a> to see what the nodes actually loaded.</p>
+<h3 id="72-six-axis-motion">7.2 Six-axis motion</h3>
+<p>These motion settings are in <code>arm_params.yaml</code>.</p>
+<div class="snippet"><div class="bar">text<button>Copy</button></div><pre><code class="language-text">home_position                 [0, 0, 0, 0, 0, 0] rad
+motion_max_velocity_rad_s     0.40 rad/s
+motion_acceleration_rad_s2    0.30 rad/s²
+motion_max_torque             [21, 36, 36, 21, 10, 10] N·m
+motion_tolerance_rad          0.08 rad
+loaded_motion_tolerance_rad   0.10 rad
+motion_timeout_sec            15 s
+state_publish_hz              5.0 Hz
+</code></pre></div>
+<p><code>motion_max_torque</code> lists limits for J1 through J6 in order. J2 and J3 carry much of the load. Do not copy wrist torque limits to those joints.</p>
+<p>Joint arrival tolerances are 0.08 rad for ordinary segments, 0.10 rad for loaded lift and return after grasp, and 0.006 rad for startup and separate homing. <code>state_publish_hz</code> sets the publication rate of joint states and TCP poses.</p>
+<p>For a timeout or excessive TCP deviation, check obstructions and pinched cables, then feedback, load and segment speeds. Keep the safety limits in place.</p>
+<h3 id="73-gripper">7.3 Gripper</h3>
+<p>The gripper also uses <code>arm_params.yaml</code>.</p>
+<div class="snippet"><div class="bar">text<button>Copy</button></div><pre><code class="language-text">gripper_open_position         1.8 rad
+gripper_prepare_position      0.65 rad
+gripper_closed_position       0.0 rad
+gripper_velocity              0.30 rad/s
+gripper_max_torque            0.50 N·m
+gripper_settle_sec            0.50 s
+gripper_close_wait_sec        2.00 s
+gripper_tolerance             0.05 rad
+gripper_timeout_sec           5.0 s
+gripper_open_range_max        2.0 rad
+</code></pre></div>
+<p><code>gripper_open_range_max</code> estimates travel. The full-open target is 1.8 rad. Preparation can finish early, so the program calculates remaining travel from the measured opening.</p>
+<p><code>gripper_timeout_sec</code> limits time without progress for general gripper motion. Closing has its own one-second check, independent of this parameter.</p>
+<p>The loaded threshold in <a href="#66-follow-motion-and-interpret-grip-feedback">Section 6.6</a> is half of <code>gripper_max_torque</code>. For a crooked, slipping or unconfirmed grip, check the grasp point, surface and three feedback samples before considering torque changes.</p>
+<h3 id="74-vision-and-grasp-position">7.4 Vision and grasp position</h3>
+<p>See <code>vision_params.yaml</code> for the detection threshold, approach height and angle. See <code>camera_params.yaml</code> for synchronization.</p>
+<div class="snippet"><div class="bar">text<button>Copy</button></div><pre><code class="language-text">confidence_threshold          0.50
+approach_distance             0.08 m
+grasp_margin                  0.02 m
+approach_angle_deg            75°
+camera_service_timeout_sec    3.0 s
+</code></pre></div>
+<p>For false positives or missed objects, check lighting and occlusion in no-arm mode, then inspect scores, boxes and masks.</p>
+<p>Increasing approach distance raises the pre-grasp point and can put edge targets out of reach. Reducing it leaves less clearance. Approach angle changes gripper orientation.</p>
+<p>If grasp points consistently miss to one side, start at zero and adjust <code>grasp_offset</code> by a few millimeters based on the measured error. If direction varies across the table, recheck extrinsics and table height. Recalibrate after moving the camera or base.</p>
+<h3 id="75-verify-live-settings-and-roll-back">7.5 Verify live settings and roll back</h3>
+<p>Query vision parameters in C.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+source ./setup.bash
+export ROS_DOMAIN_ID=74 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+ros2 param get /vision_node confidence_threshold
+ros2 param get /vision_node grasp_offset
+</code></pre></div>
+<p>Only with arm mode safely running, open another C window to save and query arm parameters.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+source ./setup.bash
+export ROS_DOMAIN_ID=74 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+ros2 param dump /arm_node &gt; /tmp/arm_node.params.yaml
+ros2 param get /arm_node motion_max_velocity_rad_s
+ros2 param get /arm_node gripper_open_position
+</code></pre></div>
+<p>If the node is missing, check <code>ros2 node list</code>, workspace and domain. If the values differ from YAML, check the file the launch script actually loads. After editing, restart the affected nodes safely under site procedures, rebuild if necessary and query again.</p>
+<figure><a href="media/fig-7-1.png" target="_blank" title="Open full-size figure"><img alt="Figure 7-1. Test one change against a recorded baseline" src="media/fig-7-1.png"></a><figcaption>Figure 7-1. Test one change against a recorded baseline</figcaption></figure>
+<p>For example, reduce <code>motion_max_velocity_rad_s</code> from 0.40 to 0.32 to see whether the TCP follows the lift line more closely. Keep other settings, calibration, target position and lighting fixed. Test unloaded first, then repeat under supervision with a load. Test vision changes with <code>start_arm:=false</code> first.</p>
+<p>Record workspace, reason, original value, new value and live value. Compare time, TCP deviation, grip classification and physical outcome for the same segment in every trial. Include failures with the stopping point and exact error.</p>
+<p>If there is no improvement or deviation increases, restore and verify the original settings. Stop immediately for noise, shaking, trapped cables, contact, slipping or damage to the object. Follow <a href="#68-troubleshooting-and-emergencies">Section 6.8</a>.</p>
+<h2 id="8-verify-the-setup">8. Verify the setup</h2>
+<h3 id="81-record-each-trial">8.1 Record each trial</h3>
+<p>Give each trial an ID. Keep its logs, images and parameters together. Mark each check as pass, fail or skipped and give the reason. Mark missing evidence as “not collected.”</p>
+<ol>
+<li>Confirm native ROS 2 Jazzy on Ubuntu 24.04 ARM64, ten built packages and a QNN extension linked to the workspace QIR. Disconnect internet access but keep the LAN. Check Qwen's <code>READY</code> response, Gateway readiness and browser requests.</li>
+<li>Stream live Aurora color (<code>bgr8</code>) and depth (<code>16UC1</code>) at 640 × 400. Verify matching timestamps per pair. Space out three <code>/camera/capture_rgbd</code> calls. All must succeed with increasing <code>captured_at</code>. Image playback cannot validate the camera.</li>
+<li>Check that all seven motor fault codes are zero. For first calibration, retain <code>probe.yaml</code>, session files, validation and activation results and <code>active.yaml</code>. For reused calibration, record its origin.</li>
+<li>In no-arm mode, check <code>REQUEST_ACCEPTED</code> through <code>TARGET_READY</code>, boxes, masks and both <code>base_link</code> poses. Try questions, translations, cancellations and hypothetical statements. Record unintended requests.</li>
+<li>Obtain instructor clearance before motion. Check planning, joint feedback, grip diagnostics and the transition from <code>DONE</code> to <code>IDLE</code>. Record clear views of pickup, transport and release. For a separate return, save the service response and <code>HOME_STABLE</code>.</li>
+</ol>
+<div class="snippet"><div class="bar">text<button>Copy</button></div><pre><code class="language-text">Trial ID / Date / Operator / Instructor
+Bench and device IDs / OS, driver and software versions / Bundle
+Workspace / Calibration source / Key settings / Startup mode
+Target and placement / Lighting / Exact request / Intent decision
+Raw RGB-D / capture.json / Three capture results
+Vision states / Detection and mask / Target poses
+Plan / Motion states and times / TCP deviation
+Three openings / Mean absolute torque / Grip classification
+Pickup, transport and release footage / Home feedback
+Verdict / Failure stage and exact error / Log location
+</code></pre></div>
+<h3 id="82-results-from-the-reference-bench">8.2 Results from the reference bench</h3>
+<p>Three captures gave paired rates of 8.88, 8.38 and 11.40 fps. Every pair had a timestamp difference of 0 ms.</p>
+<p>With the page cache cleared and no warm-up, the first chat message took about 25.53 seconds. In a separate warmed-up run it took about 4.12 seconds. Vision may start before the browser receives a reply, so these stages can overlap.</p>
+<p>Both recordings show the loaf leaving the table and being released. Trial A starts at vision acceptance and B at the start of arm motion. Both end at <code>DONE</code>. The different start events prevent direct comparison of total durations.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Trial</th>
+<th>Vision</th>
+<th>Time to DONE by start event</th>
+<th>Peak TCP deviation, down / up</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>1.10 s</td>
+<td>39.91 s from <code>REQUEST_ACCEPTED</code></td>
+<td>3.70 / 3.67 mm</td>
+</tr>
+<tr>
+<td>B</td>
+<td>1.09 s</td>
+<td>37.74 s from <code>MOVING</code></td>
+<td>3.99 / 8.04 mm</td>
+</tr>
+</tbody>
+</table></div>
+<p>Across three feedback sets after homing in trial B, peak joint error was about 0.0038 rad and peak speed about 0.0048 rad/s.</p>
+<p>The last column uses joint readings during actual motion. A separate preflight result of 0.02 mm measured straightness of the planned path. It cannot establish tracking error or repeatability.</p>
+<p>Both trials reused calibration from the same machine. Missing mean torque values prevent a retrospective grip classification under <a href="#66-follow-motion-and-interpret-grip-feedback">Section 6.6</a>. A complete offline installation after flashing, first-time 15-point calibration and a grasp with the new calibration still need separate verification.</p>
+<h3 id="83-optional-exercises">8.3 Optional exercises</h3>
+<p>Write up one trial, compare two independent calibrations or use footage to check whether gripper feedback matches the pickup.</p>
+<p>To add a target, check <code>targetNames</code>, <code>fetchRequest</code> and reply names in <code>index.mjs</code> alongside <code>grasp-object/SKILL.md</code>. Test both the new word and <code>bread</code> with arm control off. Calibration and physical tests require instructor supervision.</p>
+<h2 id="appendix-a-restart-after-a-reboot">Appendix A. Restart after a reboot</h2>
+<p>On an installed and calibrated bench, use A–D for browser tests or just B and C for camera or vision tests.</p>
+<p>Start GenieX in A and wait for <code>Model ready</code>.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">bash ~/iq8-geniex/geniex.sh
+</code></pre></div>
+<p>Start the Gateway in D and wait for <code>[gateway] ready</code>.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">openclaw gateway run
+</code></pre></div>
+<p>Stop the current service before switching. This example starts no-arm mode in B.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+export ROS_DOMAIN_ID=74 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+bash tools/start_grasp.sh start_arm:=false
+</code></pre></div>
+<p>For the camera alone, replace the last line with <code>bash tools/start_rgbd.sh</code>. For rehearsal use <code>bash tools/start_calibration.sh camera_only:=true</code>.</p>
+<p>Full calibration and arm mode both open the gripper and home the arm. Check <a href="#54-rehearse-then-start-calibration">Section 5.4</a> or 6.4 before starting. Finish with <a href="#56-validate-activate-and-return-home">Section 5.6</a> or 6.7 respectively. Keep the motion control window open until the arm is safe.</p>
+<p>Load the environment and check the nodes in every new C window.</p>
+<div class="snippet"><div class="bar">bash<button>Copy</button></div><pre><code class="language-bash">cd ~/iq8-openclaw-dev
+source offline/env.bash
+source ./setup.bash
+export ROS_DOMAIN_ID=74 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+ros2 node list
+</code></pre></div>
+<h2 id="appendix-b-references">Appendix B. References</h2>
+<p><a href="https://www.qualcomm.com/internet-of-things/products/iq8-series">Dragonwing IQ8</a> · <a href="https://docs.qualcomm.com/doc/80-73475-1/topic/device-description.html">QCS8275 device description</a> · <a href="https://docs.arduino.cc/hardware/ventuno-q/">VENTUNO Q specifications</a> · <a href="https://docs.arduino.cc/tutorials/ventuno-q/npu-guide/">NPU</a> · <a href="https://docs.arduino.cc/tutorials/ventuno-q/geniex/">GenieX</a> · <a href="https://docs.arduino.cc/tutorials/ventuno-q/getting-started-ros2/">Getting started with ROS 2</a> · <a href="https://docs.arduino.cc/tutorials/ventuno-q/ros2-perception-rgbd-cam/">RGB-D perception</a></p>
+<p><a href="https://hightorque.cn/Panthera-HT_Hub/">Panthera-HT product page</a> · Panthera-HT repositories <a href="https://github.com/HighTorque-Robotics/Panthera-HT_Main">Main</a> · <a href="https://github.com/HighTorque-Robotics/Panthera-HT_SDK">SDK</a> · <a href="https://github.com/HighTorque-Robotics/Panthera-HT_ROS2">ROS 2</a> · <a href="https://github.com/HighTorque-Robotics/Panthera-HT_Host">Host</a>. Select the <code>jazzy</code> branch for ROS 2.</p>
+<p>See the <a href="../05-Source-Code-and-Offline-Package/stock-1078/">offline bundle and checksums</a>, <a href="../05-Source-Code-and-Offline-Package/bundled-source/openclaw-grap-jazzy/">motion and vision source</a>, <a href="../05-Source-Code-and-Offline-Package/bundled-source/openclaw-grap-jazzy/docs/vision-resident-validation.md">resident inference comparison</a> and <a href="../06-System-Environment-and-Dependencies/COMPONENTS.md">dependency versions</a>.</p></article></main>
+<script>
+const heads=[...document.querySelectorAll('h2')], links=document.querySelectorAll('nav a');
+function scrollUpdate(){document.querySelector('progress').value=scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight);let i=heads.findLastIndex(h=>h.getBoundingClientRect().top<150);links.forEach((a,j)=>a.classList.toggle('active',j===i))}
+addEventListener('scroll',scrollUpdate);scrollUpdate();
+for(const b of document.querySelectorAll('button'))b.onclick=async()=>{const el=b.parentNode.nextElementSibling;try{await navigator.clipboard.writeText(el.textContent);b.textContent='Copied'}catch{let r=document.createRange();r.selectNodeContents(el);getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='Press Ctrl+C'}setTimeout(()=>b.textContent='Copy',2000)}
+</script></body></html>
